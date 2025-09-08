@@ -1,0 +1,43 @@
+version: '3.9'
+
+services:
+  ilink-assessment:
+    build: .
+    container_name: "ILink-Assessment"
+    ports:
+      - "4000:5000"
+    environment:
+      - FLASK_CONFIG=development
+      - FLASK_ENV=development
+      - SECRET_KEY=${SECRET_KEY:-your-secret-key-here}
+      - DATABASE_URL=sqlite:///exam_portal_dev.db
+      - AZURE_STORAGE_CONNECTION_STRING=${AZURE_STORAGE_CONNECTION_STRING}
+      - AZURE_CONTAINER_NAME=${AZURE_CONTAINER_NAME:-exam-portal}
+      - FROM_EMAIL=${FROM_EMAIL:-ilinkexamportal@gmail.com}
+      - SMTP_HOST=${SMTP_HOST:-smtp.gmail.com}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-ilinkexamportal@gmail.com}
+      - SMTP_PASS=${SMTP_PASS}
+      - SQLITE_BUSY_TIMEOUT=30000
+      - SQLITE_CACHE_SIZE=1000
+      - SQLITE_MAX_RETRIES=5
+    volumes:
+      - session-data:/app/flask_session
+      - temp-data:/tmp/exam_portal
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+
+volumes:
+  session-data:
+  temp-data:

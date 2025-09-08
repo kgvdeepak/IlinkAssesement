@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}Create New User - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Create New User</h2>
+                <a href="{{ url_for('admin.users') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Users
+                </a>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card shadow">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-user-plus"></i> User Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="POST" id="createUserForm">
+                                {{ form.hidden_tag() }}
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            {{ form.first_name.label(class="form-label required") }}
+                                            {{ form.first_name(class="form-control" + (" is-invalid" if form.first_name.errors else "")) }}
+                                            {% if form.first_name.errors %}
+                                                <div class="invalid-feedback">
+                                                    {% for error in form.first_name.errors %}
+                                                        {{ error }}
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            {{ form.last_name.label(class="form-label required") }}
+                                            {{ form.last_name(class="form-control" + (" is-invalid" if form.last_name.errors else "")) }}
+                                            {% if form.last_name.errors %}
+                                                <div class="invalid-feedback">
+                                                    {% for error in form.last_name.errors %}
+                                                        {{ error }}
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    {{ form.email.label(class="form-label required") }}
+                                    {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else "")) }}
+                                    {% if form.email.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.email.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text">
+                                        This will be used for login identification
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            {{ form.password.label(class="form-label required") }}
+                                            <div class="input-group">
+                                                {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), id="passwordField") }}
+                                                <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                                    <i class="fas fa-eye" id="toggleIcon"></i>
+                                                </button>
+                                            </div>
+                                            {% if form.password.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {% for error in form.password.errors %}
+                                                        {{ error }}
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            {{ form.confirm_password.label(class="form-label required") }}
+                                            {{ form.confirm_password(class="form-control" + (" is-invalid" if form.confirm_password.errors else "")) }}
+                                            {% if form.confirm_password.errors %}
+                                                <div class="invalid-feedback">
+                                                    {% for error in form.confirm_password.errors %}
+                                                        {{ error }}
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            {{ form.role.label(class="form-label required") }}
+                                            {{ form.role(class="form-select" + (" is-invalid" if form.role.errors else "")) }}
+                                            {% if form.role.errors %}
+                                                <div class="invalid-feedback">
+                                                    {% for error in form.role.errors %}
+                                                        {{ error }}
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                            <div class="form-text">
+                                                <strong>Student:</strong> Can take exams<br>
+                                                <strong>Admin:</strong> Can manage exams and users
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            {{ form.joined_date.label(class="form-label required") }}
+                                            {{ form.joined_date(class="form-control" + (" is-invalid" if form.joined_date.errors else "")) }}
+                                            {% if form.joined_date.errors %}
+                                                <div class="invalid-feedback">
+                                                    {% for error in form.joined_date.errors %}
+                                                        {{ error }}
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                            {% if form.joined_date.description %}
+                                                <div class="form-text">{{ form.joined_date.description }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <div class="form-check">
+                                        {{ form.is_active(class="form-check-input") }}
+                                        {{ form.is_active.label(class="form-check-label") }}
+                                        {% if form.is_active.description %}
+                                            <div class="form-text">{{ form.is_active.description }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-between">
+                                    <a href="{{ url_for('admin.users') }}" class="btn btn-secondary">
+                                        <i class="fas fa-times"></i> Cancel
+                                    </a>
+                                    {{ form.submit(class="btn btn-success") }}
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.required::after {
+    content: " *";
+    color: red;
+}
+
+.card {
+    border-radius: 10px;
+}
+
+.card-header {
+    border-radius: 10px 10px 0 0 !important;
+}
+
+.form-control, .form-select {
+    border-radius: 5px;
+}
+
+.btn {
+    border-radius: 5px;
+}
+
+.shadow {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Password toggle functionality
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordField = document.getElementById('passwordField');
+    const toggleIcon = document.getElementById('toggleIcon');
+    
+    if (togglePassword && passwordField && toggleIcon) {
+        togglePassword.addEventListener('click', function() {
+            const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordField.setAttribute('type', type);
+            
+            if (type === 'password') {
+                toggleIcon.className = 'fas fa-eye';
+            } else {
+                toggleIcon.className = 'fas fa-eye-slash';
+            }
+        });
+    }
+    
+    // Form validation feedback
+    const form = document.getElementById('createUserForm');
+    const emailField = document.querySelector('input[name="email"]');
+    
+    // Email validation
+    if (emailField) {
+        emailField.addEventListener('blur', function() {
+            const email = emailField.value.trim();
+            if (email) {
+                // Check if email exists using fetch
+                fetch(`/admin/check-email-exists?email=${encodeURIComponent(email)}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.exists) {
+                            emailField.classList.add('is-invalid');
+                            
+                            // Create or update feedback message
+                            let feedback = emailField.nextElementSibling;
+                            if (!feedback || !feedback.classList.contains('invalid-feedback')) {
+                                feedback = document.createElement('div');
+                                feedback.classList.add('invalid-feedback');
+                                emailField.parentNode.appendChild(feedback);
+                            }
+                            feedback.style.display = 'block';
+                            feedback.textContent = 'This email is already registered. Please use a different email address.';
+                        } else {
+                            emailField.classList.remove('is-invalid');
+                            
+                            // Remove any existing error message
+                            const feedback = emailField.nextElementSibling;
+                            if (feedback && feedback.classList.contains('invalid-feedback')) {
+                                feedback.style.display = 'none';
+                            }
+                        }
+                    });
+            }
+        });
+    }
+    
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const password = document.getElementById('passwordField').value;
+            const confirmPassword = document.querySelector('input[name="confirm_password"]').value;
+            
+            if (password !== confirmPassword) {
+                e.preventDefault();
+                alert('Passwords do not match!');
+                return false;
+            }
+            
+            // Check if email has invalid class
+            if (emailField && emailField.classList.contains('is-invalid')) {
+                e.preventDefault();
+                alert('Please fix the issues with the email address before submitting.');
+                return false;
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

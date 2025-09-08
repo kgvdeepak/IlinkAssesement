@@ -1,0 +1,398 @@
+{% extends "base.html" %}
+
+{% block title %}View Exam Result{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Result Header -->
+            <div class="card mb-4">
+                <div class="card-header bg-{% if attempt.score >= attempt.exam.passing_marks %}success{% else %}danger{% endif %} text-white">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h4 class="mb-0">
+                                <i class="fas fa-{% if attempt.score >= attempt.exam.passing_marks %}check-circle{% else %}times-circle{% endif %}"></i>
+                                {{ attempt.user.display_name }} - {{ attempt.exam.title }}
+                            </h4>
+                            <small>Submitted: {% if attempt.end_time %}{{ attempt.end_time|local_time_friendly }}{% else %}Not submitted{% endif %}</small>
+                        </div>
+                        <div class="col-md-4 text-end">                            <h3 class="mb-0">{{ attempt.score|round|int }}/{{ attempt.total_marks|round|int }}</h3>
+                            <small>{% if attempt.exam.total_marks > 0 %}{{ ((attempt.score / attempt.exam.total_marks) * 100) | round(1) }}{% else %}0.0{% endif %}%</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <p><strong>Student:</strong> {{ attempt.user.display_name }} ({{ attempt.user.email }})</p>
+                            <p><strong>Email:</strong> {{ attempt.user.email }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><strong>Exam:</strong> {{ attempt.exam.title }}</p>
+                            <p><strong>Passing Marks:</strong> {{ attempt.exam.passing_marks }}</p>
+                        </div>                        <div class="col-md-3">
+                            <p>
+                                <strong>Start Time:</strong> 
+                                <span class="text-primary">{{ attempt.start_time|local_time_friendly }}</span>
+                                <a href="#" data-bs-toggle="modal" data-bs-target="#editStartTimeModal" class="ms-2 text-secondary">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </p>
+                            <p>
+                                <strong>Submit Time:</strong> 
+                                {% if attempt.end_time %}
+                                    <span class="text-primary">{{ attempt.end_time|local_time_friendly }}</span>
+                                    <a href="#" data-bs-toggle="modal" data-bs-target="#editEndTimeModal" class="ms-2 text-secondary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                {% else %}
+                                    Not submitted
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><strong>Duration:</strong> {{ duration_taken if duration_taken else 'Unknown' }}</p>
+                            <p><strong>Status:</strong> 
+                                <span class="badge bg-{% if attempt.score >= attempt.exam.passing_marks %}success{% else %}danger{% endif %}">
+                                    {% if attempt.score >= attempt.exam.passing_marks %}PASSED{% else %}FAILED{% endif %}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Summary -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar"></i> Performance Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <h4 class="text-primary">{{ total_questions }}</h4>
+                                <p class="mb-0 text-muted">Total Questions</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <h4 class="text-success">{{ correct_answers }}</h4>
+                                <p class="mb-0 text-muted">Correct Answers</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <h4 class="text-danger">{{ incorrect_answers }}</h4>
+                                <p class="mb-0 text-muted">Incorrect Answers</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <h4 class="text-warning">{{ unanswered }}</h4>
+                                <p class="mb-0 text-muted">Unanswered</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Answers -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list"></i> Detailed Answers
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for question in questions %}
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h6 class="mb-0">
+                                    <span class="badge bg-secondary me-2">{{ loop.index }}</span>
+                                    Question {{ loop.index }} ({{ question.marks }} marks)
+                                </h6>
+                                {% set user_answer = user_answers.get(question.id) %}
+                                {% if user_answer == question.correct_option %}
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check"></i> Correct
+                                    </span>
+                                {% elif user_answer %}
+                                    <span class="badge bg-danger">
+                                        <i class="fas fa-times"></i> Incorrect
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-warning">
+                                        <i class="fas fa-question"></i> Not Answered
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="fw-bold">{{ question.question_text }}</p>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Options:</strong></p>
+                                    <ul class="list-unstyled">
+                                        <li class="{% if question.correct_option == 'A' %}text-success fw-bold{% elif user_answer == 'A' %}text-danger{% endif %}">
+                                            A. {{ question.option_a }}
+                                            {% if question.correct_option == 'A' %}<i class="fas fa-check text-success ms-1"></i>{% endif %}
+                                            {% if user_answer == 'A' and question.correct_option != 'A' %}<i class="fas fa-times text-danger ms-1"></i>{% endif %}
+                                        </li>
+                                        <li class="{% if question.correct_option == 'B' %}text-success fw-bold{% elif user_answer == 'B' %}text-danger{% endif %}">
+                                            B. {{ question.option_b }}
+                                            {% if question.correct_option == 'B' %}<i class="fas fa-check text-success ms-1"></i>{% endif %}
+                                            {% if user_answer == 'B' and question.correct_option != 'B' %}<i class="fas fa-times text-danger ms-1"></i>{% endif %}
+                                        </li>
+                                        <li class="{% if question.correct_option == 'C' %}text-success fw-bold{% elif user_answer == 'C' %}text-danger{% endif %}">
+                                            C. {{ question.option_c }}
+                                            {% if question.correct_option == 'C' %}<i class="fas fa-check text-success ms-1"></i>{% endif %}
+                                            {% if user_answer == 'C' and question.correct_option != 'C' %}<i class="fas fa-times text-danger ms-1"></i>{% endif %}
+                                        </li>
+                                        <li class="{% if question.correct_option == 'D' %}text-success fw-bold{% elif user_answer == 'D' %}text-danger{% endif %}">
+                                            D. {{ question.option_d }}
+                                            {% if question.correct_option == 'D' %}<i class="fas fa-check text-success ms-1"></i>{% endif %}
+                                            {% if user_answer == 'D' and question.correct_option != 'D' %}<i class="fas fa-times text-danger ms-1"></i>{% endif %}
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Student Answer:</strong> 
+                                        {% if user_answer %}
+                                            <span class="badge bg-{% if user_answer == question.correct_option %}success{% else %}danger{% endif %}">
+                                                {{ user_answer }}
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-warning">Not Answered</span>
+                                        {% endif %}
+                                    </p>
+                                    <p><strong>Correct Answer:</strong> 
+                                        <span class="badge bg-success">{{ question.correct_option }}</span>
+                                    </p>
+                                    {% if question.explanation %}
+                                    <p><strong>Explanation:</strong> {{ question.explanation }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>            <!-- Action Buttons -->
+            <div class="card">
+                <div class="card-body text-center">
+                    <a href="{{ url_for('admin.results') }}" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-arrow-left"></i> Back to Results
+                    </a>
+                    <button onclick="window.print()" class="btn btn-primary btn-lg ms-2">
+                        <i class="fas fa-print"></i> Print Report
+                    </button>                    {% if not attempt.is_completed and is_expired %}
+                        <button type="button" class="btn btn-warning btn-lg ms-2" data-bs-toggle="modal" data-bs-target="#endExpiredExamModal">
+                            <i class="fas fa-clock"></i> End Expired Exam
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Start Time Modal -->
+<div class="modal fade" id="editStartTimeModal" tabindex="-1" aria-labelledby="editStartTimeModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editStartTimeModalLabel">Edit Start Time</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="startTimeForm">
+                    <div class="mb-3">
+                        <label for="start_date" class="form-label">Date</label>
+                        <input type="date" class="form-control" id="start_date" name="start_date" 
+                               value="{{ (attempt.start_time + timedelta(hours=5, minutes=30)).strftime('%Y-%m-%d') }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="start_time" class="form-label">Time</label>
+                        <input type="time" class="form-control" id="start_time" name="start_time" 
+                               value="{{ (attempt.start_time + timedelta(hours=5, minutes=30)).strftime('%H:%M') }}" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveStartTime">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit End Time Modal -->
+<div class="modal fade" id="editEndTimeModal" tabindex="-1" aria-labelledby="editEndTimeModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editEndTimeModalLabel">Edit End Time</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="endTimeForm">
+                    <div class="mb-3">
+                        <label for="end_date" class="form-label">Date</label>
+                        <input type="date" class="form-control" id="end_date" name="end_date" 
+                               value="{{ (attempt.end_time + timedelta(hours=5, minutes=30)).strftime('%Y-%m-%d') if attempt.end_time else '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="end_time" class="form-label">Time</label>
+                        <input type="time" class="form-control" id="end_time" name="end_time" 
+                               value="{{ (attempt.end_time + timedelta(hours=5, minutes=30)).strftime('%H:%M') if attempt.end_time else '' }}" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveEndTime">Save Changes</button>
+            </div>        </div>
+    </div>
+</div>
+
+<!-- End Expired Exam Modal -->
+<div class="modal fade" id="endExpiredExamModal" tabindex="-1" aria-labelledby="endExpiredExamModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="endExpiredExamModalLabel">End Expired Exam</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Warning:</strong> This exam has exceeded its time limit.
+                </div>
+                <p>Are you sure you want to manually end this exam? This action will:</p>
+                <ul>
+                    <li>Mark the exam as completed</li>
+                    <li>Calculate the final score based on current answers</li>
+                    <li>Set the exam status to passed/failed based on the score</li>
+                </ul>
+                <p><strong>Student:</strong> {{ attempt.user.display_name }}</p>
+                <p><strong>Exam:</strong> {{ attempt.exam.title }}</p>
+                <p><strong>Time Elapsed:</strong> {{ duration_taken if duration_taken else 'Unknown' }}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form action="{{ url_for('admin.end_expired_exam', attempt_id=attempt.id) }}" method="POST" style="display: inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-clock"></i> End Exam
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Save Start Time
+    document.getElementById('saveStartTime').addEventListener('click', function() {
+        const startDate = document.getElementById('start_date').value;
+        const startTime = document.getElementById('start_time').value;
+        
+        if (!startDate || !startTime) {
+            alert('Please enter both date and time');
+            return;
+        }
+        
+        // Send AJAX request
+        fetch('{{ url_for("admin.update_attempt_time", attempt_id=attempt.id) }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({
+                time_type: 'start_time',
+                date: startDate,
+                time: startTime
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Start time updated successfully');
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred. Please try again.');
+        });
+    });
+    
+    // Save End Time
+    document.getElementById('saveEndTime').addEventListener('click', function() {
+        const endDate = document.getElementById('end_date').value;
+        const endTime = document.getElementById('end_time').value;
+        
+        if (!endDate || !endTime) {
+            alert('Please enter both date and time');
+            return;
+        }
+        
+        // Send AJAX request
+        fetch('{{ url_for("admin.update_attempt_time", attempt_id=attempt.id) }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({
+                time_type: 'end_time',
+                date: endDate,
+                time: endTime
+            })
+        })        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('End time updated successfully');
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred. Please try again.');
+        });
+    });
+});
+</script>
+{% endblock %}
+
+<!-- Print Styles -->
+<style>
+@media print {
+    .btn, nav, footer {
+        display: none !important;
+    }
+    .card {
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+    body {
+        background: white !important;
+    }
+}
+</style>

@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+
+{% block title %}Exam Activities - Admin{% endblock %}
+
+{% block head %}
+<style>
+/* Ensure the employee search input looks like a standard text input */
+.employee-search-input {
+    background-image: none !important;
+    background-color: #fff !important;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    -webkit-appearance: none !important;
+    -moz-appearance: textfield !important;
+    appearance: none !important;
+}
+
+.employee-search-input:focus {
+    border-color: #86b7fe;
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-eye"></i> Exam Activities Monitor</h2>
+                <div>
+                    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card border-primary">
+                        <div class="card-body text-center">
+                            <h4 class="text-primary">{{ activities.total }}</h4>
+                            <p class="mb-0">Total Activities</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-warning">
+                        <div class="card-body text-center">
+                            <h4 class="text-warning">
+                                {% set tab_switches = activity_stats|selectattr("0", "equalto", "tab_switch")|list %}
+                                {{ tab_switches[0][1] if tab_switches else 0 }}
+                            </h4>
+                            <p class="mb-0">Tab Switches</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-danger">
+                        <div class="card-body text-center">
+                            <h4 class="text-danger">
+                                {% set copy_attempts = activity_stats|selectattr("0", "equalto", "copy_attempt")|list %}
+                                {{ copy_attempts[0][1] if copy_attempts else 0 }}
+                            </h4>
+                            <p class="mb-0">Copy Attempts</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-info">
+                        <div class="card-body text-center">
+                            <h4 class="text-info">{{ users_with_attempts|length }}</h4>
+                            <p class="mb-0">Users with Activity</p>
+                        </div>
+                    </div>
+                </div>
+            </div>            <!-- Search filter full width above results -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-filter"></i> Search</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="GET" class="row g-3">                                <div class="col-md-4">
+                                    <label class="form-label">Employee Email</label>
+                                    <input type="text" 
+                                           name="employee_search" 
+                                           class="form-control employee-search-input" 
+                                           placeholder="Search by employee email..."
+                                           value="{{ current_filters.employee_search or '' }}"
+                                           autocomplete="off">
+                                    <!-- Hidden datalist for potential future use -->
+                                    <div class="search-suggestions" style="display: none;">
+                                        {% for user in users %}
+                                        <div data-email="{{ user.email }}">{{ user.email }} ({{ user.first_name }} {{ user.last_name }})</div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">From Date</label>
+                                    <input type="date" name="date_from" class="form-control" value="{{ current_filters.date_from }}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">To Date</label>
+                                    <input type="date" name="date_to" class="form-control" value="{{ current_filters.date_to }}">
+                                </div>
+                                <div class="col-md-2 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-primary btn-sm me-2">
+                                        <i class="fas fa-search"></i> Search
+                                    </button>
+                                    <a href="{{ url_for('admin.exam_activities') }}" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fas fa-times"></i> Clear
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>            <!-- Search Results Section -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-users"></i> Employee Activity Overview</h5>
+                    <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#cleanupModal">
+                        <i class="fas fa-broom"></i> Cleanup Activities
+                    </button>
+                </div>
+                <div class="card-body">
+                    {% if users_with_attempts %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-striped align-middle" style="margin-bottom:0;">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th class="text-center">Activities</th>
+                                        <th class="text-center">Attempts</th>
+                                        <th class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for user in users_with_attempts %}
+                                    <tr>
+                                        <td style="vertical-align:middle;">
+                                            <strong>{{ user.first_name }} {{ user.last_name }}</strong><br>
+                                            <small class="text-muted">{{ user.email }}</small>
+                                        </td>
+                                        <td class="text-center" style="vertical-align:middle;">
+                                            <span class="badge bg-{% if user.activity_count > 20 %}danger{% elif user.activity_count > 10 %}warning{% else %}secondary{% endif %}">
+                                                {{ user.activity_count }}
+                                            </span>
+                                        </td>
+                                        <td class="text-center" style="vertical-align:middle;">
+                                            <span class="badge bg-info">
+                                                {{ user.exam_attempts }}
+                                            </span>
+                                        </td>
+                                        <td class="text-center" style="vertical-align:middle;">
+                                            <a href="{{ url_for('admin.user_exam_attempts', user_id=user.id) }}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>                        <!-- Pagination for users with attempts -->
+                        {% if users_with_attempts_paginated and users_with_attempts_paginated.pages > 1 %}
+                            <div class="mt-3">
+                                {% from 'pagination.html' import render_pagination %}
+                                {{ render_pagination(users_with_attempts_paginated, 'admin.exam_activities', extra_args=current_filters) }}
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No Results Found</h5>
+                            <p class="text-muted">No employees found matching your search criteria.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- User Activity Modal -->
+<div class="modal fade" id="userActivityModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">User Activity Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="userActivityContent">
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Cleanup Confirmation Modal -->
+<div class="modal fade" id="cleanupModal" tabindex="-1" aria-labelledby="cleanupModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cleanupModalLabel">
+                    <i class="fas fa-broom"></i> Cleanup Exam Activities
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Warning:</strong> This action will permanently delete exam activities from the database!
+                </div>
+                
+                <p>This cleanup process will:</p>
+                <ul>
+                    <li><strong>Keep only the latest 5 activities</strong> for each user based on timestamp</li>
+                    <li><strong>Permanently delete</strong> all older activities from the database</li>
+                    <li>Help reduce database size and improve performance</li>
+                    <li><strong>Cannot be undone</strong> once executed</li>
+                </ul>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Enhanced Error Reporting:</strong> Since this is a containerized deployment, 
+                    all errors, warnings, and progress updates will be displayed on this page. 
+                    The cleanup process includes comprehensive error checking and will show detailed 
+                    error messages if any issues occur during the cleanup.
+                </div>
+                
+                <p class="mb-0">Are you sure you want to proceed with the cleanup?</p>
+            </div>
+            <div class="modal-footer">                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <form method="POST" action="{{ url_for('admin.cleanup_exam_activities') }}" style="display: inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-broom"></i> Proceed with Cleanup
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function viewUserActivity(userId) {
+    const modal = new bootstrap.Modal(document.getElementById('userActivityModal'));
+    const contentDiv = document.getElementById('userActivityContent');
+    
+    // Show loading spinner
+    contentDiv.innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    `;
+    
+    modal.show();
+    
+    // Fetch user activity data
+    fetch(`/admin/api/activity-summary/${userId}`)
+        .then(response => response.json())
+        .then(data => {
+            contentDiv.innerHTML = `
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <h6><i class="fas fa-user"></i> ${data.user.name}</h6>
+                        <p class="text-muted">${data.user.email}</p>
+                    </div>  
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-chart-bar"></i> Activity Summary
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        Total Activities
+                                        <span class="badge bg-primary rounded-pill">${data.totalActivities}</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        Tab Switches
+                                        <span class="badge bg-warning rounded-pill">${data.tabSwitches}</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        Copy Attempts
+                                        <span class="badge bg-danger rounded-pill">${data.copyAttempts}</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-calendar-alt"></i> Time Statistics
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        First Activity
+                                        <span class="badge bg-info">${data.firstActivity}</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        Last Activity
+                                        <span class="badge bg-info">${data.lastActivity}</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        })
+        .catch(error => {
+            contentDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle"></i> Error loading activity data.
+                    <br>
+                    <small>${error.message}</small>
+                </div>
+            `;
+        });
+}
+</script>
+{% endblock %}

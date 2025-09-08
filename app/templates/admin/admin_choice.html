@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Choose Action - iLink Exam Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-cog"></i>
+                        Welcome, {{ current_user.display_name }}
+                    </h4>
+                    <small>Administrator Dashboard</small>
+                </div>
+                <div class="card-body p-5">
+                    <h5 class="mb-4">What would you like to do today?</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100 border-primary">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-clipboard-list fa-3x text-primary mb-3"></i>
+                                    <h5 class="card-title">Take an Exam</h5>
+                                    <p class="card-text">Take an assessment as a student to test your knowledge or preview exam experience.</p>
+                                    <a href="{{ url_for('exam.dashboard') }}" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-pencil-alt"></i>
+                                        Take Test
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100 border-success">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-tachometer-alt fa-3x text-success mb-3"></i>
+                                    <h5 class="card-title">Admin Dashboard</h5>
+                                    <p class="card-text">Manage exams, view results, add questions, and monitor user activities.</p>
+                                    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-success btn-lg">
+                                        <i class="fas fa-cogs"></i>
+                                        Admin Panel
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <h6 class="text-muted mb-3">Quick Stats</h6>
+                            <div class="row text-center">
+                                <div class="col-md-3">
+                                    <div class="bg-light p-3 rounded">
+                                        <h4 class="text-primary mb-1">{{ stats.total_users }}</h4>
+                                        <small class="text-muted">Total Users</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="bg-light p-3 rounded">
+                                        <h4 class="text-success mb-1">{{ stats.total_exams }}</h4>
+                                        <small class="text-muted">Total Exams</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="bg-light p-3 rounded">
+                                        <h4 class="text-info mb-1">{{ stats.total_attempts }}</h4>
+                                        <small class="text-muted">Total Attempts</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="bg-light p-3 rounded">
+                                        <h4 class="text-warning mb-1">{{ stats.active_sessions }}</h4>
+                                        <small class="text-muted">Active Sessions</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-footer text-center">
+                    <small class="text-muted">
+                        Last login: {{ current_user.user_sessions.filter_by(is_active=True).first().login_time.strftime('%B %d, %Y at %I:%M %p') if current_user.user_sessions.filter_by(is_active=True).first() else 'First login' }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add some nice animations
+    $(document).ready(function() {
+        $('.card').hover(
+            function() {
+                $(this).addClass('shadow-lg').css('transition', 'all 0.3s ease');
+            },
+            function() {
+                $(this).removeClass('shadow-lg');
+            }
+        );
+    });
+</script>
+{% endblock %}

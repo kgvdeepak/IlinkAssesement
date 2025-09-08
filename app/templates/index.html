@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Home - iLink Internal Exam & Certification Assessment{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 text-center">
+            <h1 class="display-4 mb-4">iLink Internal Exam & Certification Assessment</h1>
+            <p class="lead mb-5">
+                A comprehensive online examination system for iLink professionals.
+                Take certified assessments, view results, and advance your professional development.
+            </p>
+              {% if not current_user.is_authenticated %}
+                <div class="row mt-5">
+                    <div class="col-md-12 mb-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Access Your Exam Portal</h5>
+                                <p class="card-text">Choose your preferred sign-in method to access your dashboard and available assessments.</p>                                <div class="row">
+                                    <div class="col-md-6 mb-2">
+                                        <a href="{{ url_for('auth.login') }}" class="btn btn-danger btn-lg w-100">
+                                            <i class="fas fa-microsoft me-2"></i>
+                                            iLink Login
+                                        </a>
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <a href="{{ url_for('regular_auth.regular_login') }}" class="btn btn-outline-danger btn-lg w-100">
+                                            <i class="fas fa-user me-2"></i>
+                                            Regular Login
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="row mt-5">
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">Take Exam</h5>
+                                <p class="card-text">Access your assigned assessments and certification exams.</p>
+                                <a href="{{ url_for('exam.dashboard') }}" class="btn btn-primary">Go to Dashboard</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% if current_user.role == 'admin' %}
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">Admin Panel</h5>
+                                <p class="card-text">Manage exams, questions, and user assessments.</p>
+                                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-primary">Admin Dashboard</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+            
+            <div class="row mt-5">
+                <div class="col-md-4 mb-4">
+                    <div class="feature-box">
+                        <i class="fas fa-clock fa-3x text-primary mb-3"></i>
+                        <h5>Timed Assessments</h5>
+                        <p>Take certified exams with real-time countdown and automatic submission.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-box">
+                        <i class="fas fa-chart-bar fa-3x text-success mb-3"></i>
+                        <h5>Instant Results</h5>
+                        <p>Get immediate feedback and detailed performance analysis.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-box">
+                        <i class="fas fa-shield-alt fa-3x text-info mb-3"></i>
+                        <h5>Secure Platform</h5>
+                        <p>Enterprise-grade security with Azure AD authentication.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+.feature-box {
+    padding: 2rem;
+    text-align: center;
+}
+.feature-box i {
+    margin-bottom: 1rem;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,67 @@
+version: '3.9'
+
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: "ILink-Nginx"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - ilink-assessment
+    restart: unless-stopped
+    networks:
+      - exam-portal-network
+  ilink-assessment:
+    build: .
+    container_name: "ILink-Assessment"
+    environment:
+      - FLASK_CONFIG=production
+      - FLASK_ENV=production
+      - SECRET_KEY=${SECRET_KEY:-your-secret-key-here}      # Database Configuration
+      - DATABASE_URL=${DATABASE_URL:-sqlite:///exam_portal_dev.db}
+      # Azure Storage Configuration
+      - AZURE_STORAGE_CONNECTION_STRING=${AZURE_STORAGE_CONNECTION_STRING}
+      - AZURE_CONTAINER_NAME=${AZURE_CONTAINER_NAME:-exam-portal}
+      # Email Configuration  
+      - FROM_EMAIL=${FROM_EMAIL:-ilinkexamportal@gmail.com}
+      - SMTP_HOST=${SMTP_HOST:-smtp.gmail.com}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-ilinkexamportal@gmail.com}
+      - SMTP_PASS=${SMTP_PASS}
+      # SQLite Concurrency Configuration
+      - SQLITE_BUSY_TIMEOUT=${SQLITE_BUSY_TIMEOUT:-30000}
+      - SQLITE_CACHE_SIZE=${SQLITE_CACHE_SIZE:-1000}
+      - SQLITE_MAX_RETRIES=${SQLITE_MAX_RETRIES:-5}
+    volumes:
+      - session-data:/app/flask_session
+      - temp-data:/tmp/exam_portal
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    # Resource limits for better performance
+    deploy:
+      resources:
+        limits:
+          memory: ${MEMORY_LIMIT:-512M}
+        reservations:
+          memory: ${MEMORY_RESERVATION:-256M}
+    networks:
+      - exam-portal-network
+
+volumes:
+  session-data:
+    driver: local
+  temp-data:
+    driver: local
+
+networks:
+  exam-portal-network:
+    driver: bridge

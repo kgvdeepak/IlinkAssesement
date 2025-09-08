@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+
+{% block title %}Results - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h1 class="mb-4">
+        <i class="fas fa-chart-bar"></i> Exam Results
+    </h1>
+    
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-filter"></i> Search & Filter</h5>
+        </div>
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('admin.results') }}" class="row g-3">
+                <div class="col-md-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="text" class="form-control" id="email" name="email" 
+                           value="{{ email_filter }}" placeholder="Search by email">
+                </div>
+                <div class="col-md-3">
+                    <label for="exam_id" class="form-label">Exam</label>
+                    <select class="form-select" id="exam_id" name="exam_id">
+                        <option value="all" {% if exam_filter == 'all' %}selected{% endif %}>All Exams</option>
+                        {% for exam in all_exams %}
+                            <option value="{{ exam.id }}" {% if exam_filter|int == exam.id %}selected{% endif %}>{{ exam.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="status" class="form-label">Status</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All</option>
+                        <option value="passed" {% if status_filter == 'passed' %}selected{% endif %}>Passed</option>
+                        <option value="failed" {% if status_filter == 'failed' %}selected{% endif %}>Failed</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="start_date" class="form-label">Start Date</label>
+                    <input type="date" class="form-control" id="start_date" name="start_date" value="{{ start_date }}">
+                </div>
+                <div class="col-md-2">
+                    <label for="end_date" class="form-label">End Date</label>
+                    <input type="date" class="form-control" id="end_date" name="end_date" value="{{ end_date }}">
+                </div>                <div class="col-12 d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                    <a href="{{ url_for('admin.results') }}" class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-undo"></i> Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- User Statistics (if email filtered) -->
+    {% if email_filter and user_stats %}
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">User Statistics for "{{ email_filter }}"</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <h3 class="text-primary">{{ user_stats.total }}</h3>
+                            <p class="mb-0 text-muted">Total Attempts</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <h3 class="text-success">{{ user_stats.passed }}</h3>
+                            <p class="mb-0 text-muted">Exams Passed</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <h3 class="text-danger">{{ user_stats.failed }}</h3>
+                            <p class="mb-0 text-muted">Exams Failed</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <h3 class="text-info">{{ user_stats.avg_score }}%</h3>
+                            <p class="mb-0 text-muted">Average Score</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+      <!-- Results Table -->
+    {% if attempts.items %}
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-table"></i> Results ({{ attempts.total }} records)
+                </h5>
+                {% set export_params = request.args %}
+                <a href="{{ url_for('admin.export_results', **export_params) }}" class="btn btn-excel btn-sm">
+                    <i class="fas fa-file-excel"></i> Export to Excel
+                </a>
+            </div>
+            <div class="card-body">
+                {% if email_filter %}
+                    <!-- Group by Exam for specific user -->
+                    {% set exams_taken = {} %}
+                    {% for attempt in attempts.items %}
+                        {% if attempt.exam.title not in exams_taken %}
+                            {% set _ = exams_taken.update({attempt.exam.title: []}) %}
+                        {% endif %}
+                        {% set _ = exams_taken[attempt.exam.title].append(attempt) %}
+                    {% endfor %}
+                    
+                    <ul class="nav nav-tabs mb-4" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="all-attempts-tab" data-bs-toggle="tab" data-bs-target="#all-attempts" 
+                                    type="button" role="tab" aria-controls="all-attempts" aria-selected="true">
+                                All Attempts
+                            </button>
+                        </li>
+                        {% for exam_title in exams_taken %}
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="exam-{{ loop.index }}-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#exam-{{ loop.index }}" type="button" role="tab" 
+                                    aria-controls="exam-{{ loop.index }}" aria-selected="false">
+                                {{ exam_title }}
+                            </button>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    
+                    <div class="tab-content">
+                        <!-- All attempts tab -->
+                        <div class="tab-pane fade show active" id="all-attempts" role="tabpanel" aria-labelledby="all-attempts-tab">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Student</th>
+                                            <th>Exam</th>
+                                            <th>Score</th>
+                                            <th>Status</th>
+                                            <th>Date & Time</th>
+                                            <th>Duration</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for attempt in attempts.items %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ attempt.user.first_name }} {{ attempt.user.last_name }}</strong>
+                                                <br><small class="text-muted">{{ attempt.user.email }}</small>
+                                            </td>
+                                            <td>{{ attempt.exam.title }}</td>
+                                            <td>
+                                                <span class="badge bg-{{ 'success' if attempt.is_passed else 'danger' }}">
+                                                    {{ attempt.score }}/{{ attempt.total_marks }}
+                                                    <small>({% if attempt.total_marks > 0 %}{{ (attempt.score / attempt.total_marks * 100) | round(1) }}{% else %}0.0{% endif %}%)</small>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-{{ 'success' if attempt.is_passed else 'danger' }}">
+                                                    {{ 'Passed' if attempt.is_passed else 'Failed' }}
+                                                </span>
+                                            </td>
+                                            <td>{{ attempt.start_time|local_time }}</td>
+                                            <td>
+                                                {% if attempt.end_time %}
+                                                    {% set duration = (attempt.end_time - attempt.start_time).total_seconds() %}
+                                                    {{ "%.0f"|format(duration//60) }} min
+                                                {% else %}
+                                                    -
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <a href="{{ url_for('admin.view_result', attempt_id=attempt.id) }}" 
+                                                class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye"></i> View Details
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Exam-specific tabs for grouped attempts -->
+                        {% for exam_title, exam_attempts in exams_taken.items() %}
+                        <div class="tab-pane fade" id="exam-{{ loop.index }}" role="tabpanel" aria-labelledby="exam-{{ loop.index }}-tab">
+                            <h4 class="mt-3 mb-4">{{ exam_title }} - Attempts</h4>
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Attempt #</th>
+                                            <th>Score</th>
+                                            <th>Status</th>
+                                            <th>Date & Time</th>
+                                            <th>Duration</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for attempt in exam_attempts %}
+                                        <tr>
+                                            <td>{{ loop.index }}</td>
+                                            <td>
+                                                <span class="badge bg-{{ 'success' if attempt.is_passed else 'danger' }}">
+                                                    {{ attempt.score }}/{{ attempt.total_marks }}
+                                                    <small>({% if attempt.total_marks > 0 %}{{ (attempt.score / attempt.total_marks * 100) | round(1) }}{% else %}0.0{% endif %}%)</small>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-{{ 'success' if attempt.is_passed else 'danger' }}">
+                                                    {{ 'Passed' if attempt.is_passed else 'Failed' }}
+                                                </span>
+                                            </td>
+                                            <td>{{ attempt.start_time|local_time }}</td>
+                                            <td>
+                                                {% if attempt.end_time %}
+                                                    {% set duration = (attempt.end_time - attempt.start_time).total_seconds() %}
+                                                    {{ "%.0f"|format(duration//60) }} min
+                                                {% else %}
+                                                    -
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <a href="{{ url_for('admin.view_result', attempt_id=attempt.id) }}" 
+                                                class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye"></i> View Details
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <!-- Progress chart for this exam -->
+                            <div class="card mt-4">
+                                <div class="card-header">
+                                    <h6 class="mb-0">Progress Chart</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="progress" style="height: 30px;">                                        {% set latest_attempt = exam_attempts|sort(attribute='start_time', reverse=True)|first %}
+                                        {% if latest_attempt.total_marks > 0 %}
+                                            {% set percentage = (latest_attempt.score / latest_attempt.total_marks * 100) | round(1) %}
+                                        {% else %}
+                                            {% set percentage = 0 %}
+                                        {% endif %}
+                                        <div class="progress-bar bg-{{ 'success' if latest_attempt.is_passed else 'danger' }}"
+                                             style="width: {{ percentage }}%;" role="progressbar"
+                                             aria-valuenow="{{ percentage }}" aria-valuemin="0" aria-valuemax="100">
+                                            {{ percentage }}% (Latest Attempt)
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <!-- Standard view when no email is filtered -->
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Exam</th>
+                                    <th>Score</th>
+                                    <th>Status</th>
+                                    <th>Date & Time</th>
+                                    <th>Duration</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for attempt in attempts.items %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ attempt.user.first_name }} {{ attempt.user.last_name }}</strong>
+                                        <br><small class="text-muted">{{ attempt.user.email }}</small>
+                                    </td>
+                                    <td>{{ attempt.exam.title }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if attempt.is_passed else 'danger' }}">
+                                            {{ attempt.score }}/{{ attempt.total_marks }}
+                                            <small>({% if attempt.total_marks > 0 %}{{ (attempt.score / attempt.total_marks * 100) | round(1) }}{% else %}0.0{% endif %}%)</small>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if attempt.is_passed else 'danger' }}">
+                                            {{ 'Passed' if attempt.is_passed else 'Failed' }}
+                                        </span>
+                                    </td>
+                                    <td>{{ attempt.start_time|local_time }}</td>
+                                    <td>
+                                        {% if attempt.end_time %}
+                                            {% set duration = (attempt.end_time - attempt.start_time).total_seconds() %}
+                                            {{ "%.0f"|format(duration//60) }} min
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('admin.view_result', attempt_id=attempt.id) }}" 
+                                        class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i> View Details
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}            </div>
+        </div>
+        
+        <!-- Pagination -->
+        {% if attempts.pages > 1 %}
+            <div class="mt-4">
+                {% from 'pagination.html' import render_pagination_with_per_page %}
+                {{ render_pagination_with_per_page(attempts, 'admin.results', extra_args={'email': email_filter, 'exam_id': exam_filter, 'start_date': start_date, 'end_date': end_date, 'status': status_filter}) }}
+            </div>
+        {% endif %}
+    
+    {% else %}
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No exam results yet</h5>
+                <p class="text-muted">Results will appear here when students complete exams.</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

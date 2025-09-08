@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Questions - {{ exam.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-upload"></i> Upload Questions to: {{ exam.title }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Instructions -->
+                    <div class="alert alert-info mb-4">
+                        <h5><i class="fas fa-info-circle"></i> Upload Instructions</h5>
+                        <p class="mb-2">Please follow these guidelines when preparing your Excel file:</p>                        <ul class="mb-2">
+                            <li><strong>Required columns:</strong> Question, Option 1, Option 2, Option 3, Option 4, Single/Multi, Answer</li>
+                            <li><strong>Optional columns:</strong> Marks, Explanation</li>
+                            <li><strong>Single/Multi column:</strong> Use "single" for single choice, "multiple" for multiple choice</li>
+                            <li><strong>Answer formats (flexible):</strong> 
+                                <ul>
+                                    <li>Single choice: A, B, C, or D</li>
+                                    <li>Multiple choice: AC, A,C, a c, A;C, a+c, etc. (any combination)</li>
+                                </ul>
+                            </li>
+                            <li><strong>File format:</strong> Excel (.xlsx or .xls)</li>
+                        </ul>
+                        <a href="{{ url_for('admin.download_sample_excel') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-download"></i> Download Sample Template
+                        </a>
+                    </div>
+
+                    <!-- Upload Form -->
+                    <form method="POST" enctype="multipart/form-data">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.excel_file.label(class="form-label") }}
+                            {{ form.excel_file(class="form-control", accept=".xlsx,.xls") }}
+                            {% if form.excel_file.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.excel_file.errors %}
+                                        <small>{{ error }}</small><br>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Supported formats: .xlsx, .xls (Maximum file size: 16MB)
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">                            <a href="{{ url_for('admin.exam_detail', exam_id=exam.id) }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Exam Details
+                            </a>
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Example Format -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-table"></i> Expected Excel Format</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Question</th>
+                                    <th>Option 1</th>
+                                    <th>Option 2</th>
+                                    <th>Option 3</th>
+                                    <th>Option 4</th>
+                                    <th>Single/Multi</th>
+                                    <th>Answer</th>
+                                    <th>Marks</th>
+                                    <th>Explanation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>What is the capital of France?</td>
+                                    <td>Paris</td>
+                                    <td>London</td>
+                                    <td>Berlin</td>
+                                    <td>Madrid</td>
+                                    <td>single</td>
+                                    <td>A</td>
+                                    <td>1</td>
+                                    <td>Paris is the capital city of France.</td>
+                                </tr>
+                                <tr>
+                                    <td>Which are programming languages?</td>
+                                    <td>Python</td>
+                                    <td>HTML</td>
+                                    <td>JavaScript</td>
+                                    <td>CSS</td>
+                                    <td>multiple</td>
+                                    <td>AC</td>
+                                    <td>2</td>
+                                    <td>Python and JavaScript are programming languages.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_scripts %}
+<script>
+    // Add file validation
+    document.querySelector('input[type="file"]').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const fileName = file.name.toLowerCase();
+            if (!fileName.endsWith('.xlsx') && !fileName.endsWith('.xls')) {
+                alert('Please select a valid Excel file (.xlsx or .xls)');
+                e.target.value = '';
+                return;
+            }
+            
+            // Check file size (16MB = 16 * 1024 * 1024 bytes)
+            if (file.size > 16 * 1024 * 1024) {
+                alert('File size must be less than 16MB');
+                e.target.value = '';
+                return;
+            }
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Employee Exam Attempts - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-user"></i> Employee Exam History</h2>
+                <div>
+                    <a href="{{ url_for('admin.exam_activities') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Activity Monitor
+                    </a>
+                </div>
+            </div>
+
+            <!-- Employee Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-user-tie"></i> Employee Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Name:</strong> {{ user.first_name }} {{ user.last_name }}</p>
+                            <p><strong>Email:</strong> {{ user.email }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Total Attempts:</strong> {{ attempts_with_activity|length }}</p>
+                            <p><strong>Account Created:</strong> {{ user.created_at.strftime('%d %b %Y') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exam Attempts List -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-clipboard-list"></i> Assessment History</h5>
+                </div>
+                <div class="card-body">
+                    {% if attempts_with_activity %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Assessment Title</th>
+                                        <th>Start Time (IST)</th>
+                                        <th>End Time (IST)</th>
+                                        <th>Duration</th>
+                                        <th>Score</th>
+                                        <th>Status</th>
+                                        <th>Activities</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for attempt, activity_count in attempts_with_activity %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ attempt.exam.title }}</strong>
+                                            {% if attempt.exam.description %}
+                                                <br><small class="text-muted">{{ attempt.exam.description[:50] }}...</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if attempt.start_time_ist %}
+                                                {{ attempt.start_time_ist.strftime('%d %b %Y, %I:%M %p') }}
+                                            {% else %}
+                                                <span class="text-muted">Not started</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if attempt.end_time_ist %}
+                                                {{ attempt.end_time_ist.strftime('%d %b %Y, %I:%M %p') }}
+                                            {% else %}
+                                                <span class="text-muted">Not completed</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if attempt.start_time and attempt.end_time %}
+                                                {% set duration = attempt.end_time - attempt.start_time %}
+                                                {% set hours = duration.total_seconds() // 3600 %}
+                                                {% set minutes = (duration.total_seconds() % 3600) // 60 %}
+                                                {% if hours > 0 %}
+                                                    {{ hours|int }}h {{ minutes|int }}m
+                                                {% else %}
+                                                    {{ minutes|int }}m
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if attempt.is_completed %}
+                                                <strong>{{ attempt.score }}</strong> / {{ attempt.total_marks }}
+                                                <br><small class="text-muted">{{ ((attempt.score / attempt.total_marks) * 100)|round(1) }}%</small>
+                                            {% else %}
+                                                <span class="text-muted">In Progress</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if attempt.is_completed %}
+                                                {% if attempt.is_passed %}
+                                                    <span class="badge bg-success">Passed</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger">Failed</span>
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="badge bg-warning">In Progress</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if activity_count > 0 %}
+                                                <span class="badge bg-{% if activity_count > 20 %}danger{% elif activity_count > 10 %}warning{% else %}secondary{% endif %}">
+                                                    {{ activity_count }} activities
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-success">Clean</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if activity_count > 0 %}
+                                                <a href="{{ url_for('admin.exam_activities_by_attempt', attempt_id=attempt.id) }}" 
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye"></i> View Activities
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted">No activities</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Pagination for user attempts -->
+                        {% if attempts_with_activity_paginated.pages > 1 %}
+                            <div class="mt-3">
+                                {% from 'pagination.html' import render_simple_pagination %}
+                                {{ render_simple_pagination(attempts_with_activity_paginated, 'admin.user_exam_attempts', extra_args={'user_id': user.id}) }}
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No Assessment History</h5>
+                            <p class="text-muted">This employee has not taken any assessments yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

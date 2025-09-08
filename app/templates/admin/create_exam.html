@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}Create Exam - Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-plus"></i> Create New Exam</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.title.label(class="form-label") }}
+                            {{ form.title(class="form-control") }}
+                            {% if form.title.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.title.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.description.label(class="form-label") }}
+                            {{ form.description(class="form-control", rows="3") }}
+                            {% if form.description.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.description.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                {{ form.duration_minutes.label(class="form-label") }}
+                                {{ form.duration_minutes(class="form-control") }}
+                                {% if form.duration_minutes.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.duration_minutes.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                {{ form.total_marks.label(class="form-label") }}
+                                {{ form.total_marks(class="form-control") }}
+                                {% if form.total_marks.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.total_marks.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                {{ form.passing_marks.label(class="form-label") }}
+                                {{ form.passing_marks(class="form-control") }}
+                                {% if form.passing_marks.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.passing_marks.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.questions_to_show.label(class="form-label") }}
+                                    {{ form.questions_to_show(class="form-control") }}
+                                    <small class="text-muted">How many questions will be shown to students</small>
+                                    {% if form.questions_to_show.errors %}
+                                        <div class="text-danger">
+                                            {% for error in form.questions_to_show.errors %}
+                                                <small>{{ error }}</small>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check mb-2 mt-4">
+                                    {{ form.shuffle_questions(class="form-check-input") }}
+                                    {{ form.shuffle_questions.label(class="form-check-label") }}
+                                    <div>
+                                        <small class="text-muted">When enabled, questions will be randomly shuffled for each student</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>                          <!-- Exam Scheduling Section -->
+                        <div class="scheduling-section">
+                            <div class="d-flex align-items-center mb-3">
+                                <h5 class="mb-0 me-3"><i class="fas fa-clock text-danger"></i> Exam Scheduling (IST)</h5>
+                                <div class="form-check">
+                                    {{ form.use_time_restrictions(class="form-check-input", id="timeRestrictionsToggle") }}
+                                    {{ form.use_time_restrictions.label(class="form-check-label fw-bold text-primary", for="timeRestrictionsToggle") }}
+                                </div>
+                            </div>
+                            <p class="text-muted mb-3">Enable time-based scheduling to set specific active periods. When disabled, exam availability depends only on the "Active" checkbox below.</p>
+                            
+                            <div class="row" id="timeRestrictionsInputs">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        {{ form.active_from.label(class="form-label") }}
+                                        <div class="input-group">
+                                            {{ form.active_from(class="form-control datetime-input", placeholder="Select date and time") }}
+                                            <span class="input-group-text"><i class="fas fa-calendar"></i></span>
+                                        </div>
+                                        <small class="text-muted">{{ form.active_from.description }}</small>
+                                        {% if form.active_from.errors %}
+                                            <div class="text-danger">
+                                                {% for error in form.active_from.errors %}
+                                                    <small>{{ error }}</small>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        {{ form.active_until.label(class="form-label") }}
+                                        <div class="input-group">
+                                            {{ form.active_until(class="form-control datetime-input", placeholder="Select date and time") }}
+                                            <span class="input-group-text"><i class="fas fa-calendar"></i></span>
+                                        </div>
+                                        <small class="text-muted">{{ form.active_until.description }}</small>
+                                        {% if form.active_until.errors %}
+                                            <div class="text-danger">
+                                                {% for error in form.active_until.errors %}
+                                                    <small>{{ error }}</small>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            {{ form.is_active(class="form-check-input") }}
+                            {{ form.is_active.label(class="form-check-label") }}
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('admin.exams') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Exams
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-plus-circle"></i> Create Exam
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* Custom styling for Flatpickr */
+    .flatpickr-calendar {
+        z-index: 1050 !important;
+    }
+    
+    .datetime-input {
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-calendar-event" viewBox="0 0 16 16"><path d="M11 6.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1z"/><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z"/></svg>');
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 16px 16px;
+        padding-right: 40px;
+        cursor: pointer;
+    }
+    
+    .datetime-input:focus {
+        border-color: #dd2324;
+        box-shadow: 0 0 0 0.2rem rgba(221, 35, 36, 0.25);
+    }
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize Flatpickr for rich datetime inputs        // Enhanced datetime picker configuration
+        const datetimeOptions = {
+            enableTime: true,
+            dateFormat: "Y-m-d H:i",
+            time_24hr: true,
+            minuteIncrement: 5,
+            allowInput: true,
+            altInput: true,
+            altFormat: "F j, Y at h:i K",
+            theme: "material_blue",
+            locale: {
+                firstDayOfWeek: 1 // Monday
+            },
+            minDate: "today",
+            onReady: function(selectedDates, dateStr, instance) {
+                instance.calendarContainer.style.zIndex = 1050;
+            }
+        };
+        
+        // Initialize datetime pickers
+        const activeFromInput = flatpickr('.datetime-input[name="active_from"]', {
+            ...datetimeOptions,
+            placeholder: "Select exam start date and time"
+        });
+        
+        const activeUntilInput = flatpickr('.datetime-input[name="active_until"]', {
+            ...datetimeOptions,
+            placeholder: "Select exam end date and time"
+        });
+        
+        // Time restrictions toggle functionality
+        const timeRestrictionsToggle = document.getElementById('timeRestrictionsToggle');
+        const timeRestrictionsInputs = document.getElementById('timeRestrictionsInputs');
+        
+        function toggleTimeRestrictions() {
+            const isEnabled = timeRestrictionsToggle.checked;
+            
+            if (isEnabled) {
+                timeRestrictionsInputs.style.display = 'block';
+                timeRestrictionsInputs.style.opacity = '1';
+            } else {
+                timeRestrictionsInputs.style.display = 'none';
+                timeRestrictionsInputs.style.opacity = '0.5';
+                // Clear the datetime inputs when disabled
+                activeFromInput.clear();
+                activeUntilInput.clear();
+            }
+        }
+        
+        // Initialize toggle state
+        toggleTimeRestrictions();
+        
+        // Add event listener for toggle
+        timeRestrictionsToggle.addEventListener('change', toggleTimeRestrictions);
+        
+        // Form validation for date range
+        function validateDateRange() {
+            const fromDate = activeFromInput.selectedDates[0];
+            const untilDate = activeUntilInput.selectedDates[0];
+            
+            if (fromDate && untilDate) {
+                if (fromDate >= untilDate) {
+                    // Show error message
+                    const untilField = document.querySelector('input[name="active_until"]');
+                    untilField.setCustomValidity('End date must be after start date');
+                    untilField.reportValidity();
+                } else {
+                    const untilField = document.querySelector('input[name="active_until"]');
+                    untilField.setCustomValidity('');
+                }
+            }
+        }
+        
+        // Add validation listeners
+        activeFromInput.config.onChange.push(validateDateRange);
+        activeUntilInput.config.onChange.push(validateDateRange);
+        
+        // Add helpful tooltips
+        const inputs = document.querySelectorAll('.datetime-input');
+        inputs.forEach(function(input) {
+            input.setAttribute('title', 'Click to select date and time in IST (India Standard Time)');
+        });
+    });
+</script>
+{% endblock %}

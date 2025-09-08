@@ -1,0 +1,12 @@
+Logo Placeholder
+================
+
+Please replace this file with your organization's logo image.
+
+Recommended specifications:
+- Format: PNG or SVG (preferred for scalability)
+- Dimensions: 200x60 pixels or similar aspect ratio
+- Background: Transparent
+- Filename: logo.png or logo.svg
+
+The logo will be displayed in the navigation bar at 40px height.

@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Question{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">
+                        <i class="fas fa-edit"></i> Edit Question
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.question_text.label(class="form-label") }}
+                            {{ form.question_text(class="form-control", rows="3") }}
+                            {% if form.question_text.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.question_text.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.option_a.label(class="form-label") }}
+                                    {{ form.option_a(class="form-control") }}
+                                    {% if form.option_a.errors %}
+                                        <div class="text-danger">
+                                            {% for error in form.option_a.errors %}
+                                                <small>{{ error }}</small>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.option_b.label(class="form-label") }}
+                                    {{ form.option_b(class="form-control") }}
+                                    {% if form.option_b.errors %}
+                                        <div class="text-danger">
+                                            {% for error in form.option_b.errors %}
+                                                <small>{{ error }}</small>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.option_c.label(class="form-label") }}
+                                    {{ form.option_c(class="form-control") }}
+                                    {% if form.option_c.errors %}
+                                        <div class="text-danger">
+                                            {% for error in form.option_c.errors %}
+                                                <small>{{ error }}</small>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.option_d.label(class="form-label") }}
+                                    {{ form.option_d(class="form-control") }}
+                                    {% if form.option_d.errors %}
+                                        <div class="text-danger">
+                                            {% for error in form.option_d.errors %}
+                                                <small>{{ error }}</small>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Option E row -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.option_e.label(class="form-label") }}
+                                    {{ form.option_e(class="form-control") }}
+                                    <small class="text-muted">Leave empty if only 4 options are needed</small>
+                                    {% if form.option_e.errors %}
+                                        <div class="text-danger">
+                                            {% for error in form.option_e.errors %}
+                                                <small>{{ error }}</small>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                          <div class="mb-3">
+                            {{ form.question_type.label(class="form-label") }}
+                            {{ form.question_type(class="form-control", id="questionType") }}
+                            {% if form.question_type.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.question_type.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Single Choice Correct Answer -->
+                        <div class="mb-3" id="singleChoiceCorrect">
+                            {{ form.correct_option_single.label(class="form-label") }}
+                            {{ form.correct_option_single(class="form-control") }}
+                            {% if form.correct_option_single.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.correct_option_single.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Multiple Choice Correct Answers -->
+                        <div class="mb-3" id="multipleChoiceCorrect" style="display: none;">
+                            {{ form.correct_option_multiple.label(class="form-label") }}
+                            <div class="form-check-container">
+                                {% for subfield in form.correct_option_multiple %}
+                                    <div class="form-check form-check-inline">
+                                        {{ subfield(class="form-check-input") }}
+                                        {{ subfield.label(class="form-check-label") }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            {% if form.correct_option_multiple.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.correct_option_multiple.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Marks</label>
+                            <input type="text" class="form-control" value="{{ question.exam.marks_per_question }}" readonly>
+                            <small class="text-muted">Marks are automatically calculated based on total marks ({{ question.exam.total_marks }}) ÷ questions to show ({{ question.exam.questions_to_show }}) = {{ question.exam.marks_per_question }} marks per question</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.explanation.label(class="form-label") }}
+                            {{ form.explanation(class="form-control", rows="2") }}
+                            <small class="text-muted">Optional: Provide an explanation for the correct answer</small>
+                            {% if form.explanation.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.explanation.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save"></i> Update Question
+                            </button>                            <a href="{{ url_for('admin.exam_detail', exam_id=question.exam_id) }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Exam Details
+                            </a></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const questionType = document.getElementById('questionType');
+    const singleChoiceCorrect = document.getElementById('singleChoiceCorrect');
+    const multipleChoiceCorrect = document.getElementById('multipleChoiceCorrect');
+    
+    function toggleCorrectAnswerFields() {
+        if (questionType.value === 'multiple_choice') {
+            singleChoiceCorrect.style.display = 'none';
+            multipleChoiceCorrect.style.display = 'block';
+        } else {
+            singleChoiceCorrect.style.display = 'block';
+            multipleChoiceCorrect.style.display = 'none';
+        }
+    }
+    
+    // Set initial state
+    toggleCorrectAnswerFields();
+    
+    // Add event listener
+    questionType.addEventListener('change', toggleCorrectAnswerFields);
+});
+</script>
+{% endblock %}

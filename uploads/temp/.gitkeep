@@ -1,0 +1,2 @@
+# This file ensures the temp directory is preserved in version control
+# The temp directory is used for temporary file processing during uploads

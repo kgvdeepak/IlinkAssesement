@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment Activity Details - {{ attempt.user.first_name }} {{ attempt.user.last_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-search"></i> Assessment Activity Details</h2>
+                <div>
+                    <a href="{{ url_for('admin.user_exam_attempts', user_id=attempt.user.id) }}" class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-arrow-left"></i> Back to Employee History
+                    </a>
+                    <a href="{{ url_for('admin.exam_activities') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-eye"></i> Activity Monitor
+                    </a>
+                </div>
+            </div>
+
+            <!-- Assessment Attempt Info -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Assessment Attempt Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Employee:</strong> {{ attempt.user.first_name }} {{ attempt.user.last_name }}</p>
+                            <p><strong>Email:</strong> {{ attempt.user.email }}</p>
+                            <p><strong>Assessment:</strong> {{ attempt.exam.title }}</p>
+                            <p><strong>Start Time (IST):</strong> 
+                                {% if attempt.start_time_ist %}
+                                    {{ attempt.start_time_ist.strftime('%d %b %Y, %I:%M:%S %p') }}
+                                {% else %}
+                                    Not started
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>End Time (IST):</strong> 
+                                {% if attempt.end_time_ist %}
+                                    {{ attempt.end_time_ist.strftime('%d %b %Y, %I:%M:%S %p') }}
+                                {% else %}
+                                    Not completed
+                                {% endif %}
+                            </p>
+                            <p><strong>Score:</strong> {{ attempt.score|round|int }}/{{ attempt.total_marks|round|int }}</p>
+                            <p><strong>Status:</strong> 
+                                <span class="badge bg-{% if attempt.is_completed %}success{% else %}warning{% endif %}">
+                                    {% if attempt.is_completed %}Completed{% else %}In Progress{% endif %}
+                                </span>
+                            </p>
+                            <p><strong>Total Activities:</strong> 
+                                <span class="badge bg-info">{{ activities|length }}</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Summary -->
+            <div class="row mb-4">
+                {% for activity_type, activity_list in activity_summary.items() %}
+                <div class="col-md-4 mb-3">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                {% if activity_type == 'tab_switch' %}
+                                    <i class="fas fa-exchange-alt text-warning"></i> Tab Switches
+                                {% elif activity_type == 'copy_attempt' %}
+                                    <i class="fas fa-copy text-danger"></i> Copy Attempts
+                                {% elif activity_type == 'right_click' %}
+                                    <i class="fas fa-mouse text-warning"></i> Right Clicks
+                                {% elif activity_type == 'keyboard_shortcut' %}
+                                    <i class="fas fa-keyboard text-info"></i> Keyboard Shortcuts
+                                {% elif activity_type == 'window_blur' %}
+                                    <i class="fas fa-window-minimize text-secondary"></i> Window Focus Loss
+                                {% else %}
+                                    <i class="fas fa-exclamation-circle"></i> {{ activity_type|title }}
+                                {% endif %}
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <h4 class="text-center 
+                                {% if activity_type in ['tab_switch', 'copy_attempt'] %}text-danger
+                                {% elif activity_type in ['right_click', 'keyboard_shortcut'] %}text-warning
+                                {% else %}text-info{% endif %}">
+                                {{ activity_list|length }}
+                            </h4>
+                            <p class="text-center mb-0">
+                                {% if activity_list|length > 5 %}
+                                    <small class="text-danger">High Activity</small>
+                                {% elif activity_list|length > 2 %}
+                                    <small class="text-warning">Moderate Activity</small>
+                                {% else %}
+                                    <small class="text-success">Low Activity</small>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Detailed Activity Timeline -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-timeline"></i> Activity Timeline</h5>
+                </div>
+                <div class="card-body">
+                    {% if activities %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th width="180">Timestamp (IST)</th>
+                                        <th width="150">Activity Type</th>
+                                        <th>Description</th>
+                                        <th width="120">IP Address</th>
+                                        <th width="200">User Agent</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for activity in activities %}
+                                    <tr class="
+                                        {% if activity.activity_type in ['tab_switch', 'copy_attempt'] %}table-danger
+                                        {% elif activity.activity_type in ['right_click', 'keyboard_shortcut'] %}table-warning
+                                        {% endif %}">                                        <td>
+                                            <small>{{ activity.timestamp_ist.strftime('%I:%M:%S %p') }}</small>
+                                            <br>
+                                            <tiny class="text-muted">{{ activity.timestamp_ist.strftime('%d %b %Y') }}</tiny>
+                                        </td>
+                                        <td>
+                                            {% if activity.activity_type == 'tab_switch' %}
+                                                <span class="badge bg-warning">
+                                                    <i class="fas fa-exchange-alt"></i> Tab Switch
+                                                </span>
+                                            {% elif activity.activity_type == 'copy_attempt' %}
+                                                <span class="badge bg-danger">
+                                                    <i class="fas fa-copy"></i> Copy
+                                                </span>
+                                            {% elif activity.activity_type == 'right_click' %}
+                                                <span class="badge bg-warning">
+                                                    <i class="fas fa-mouse"></i> Right Click
+                                                </span>
+                                            {% elif activity.activity_type == 'keyboard_shortcut' %}
+                                                <span class="badge bg-info">
+                                                    <i class="fas fa-keyboard"></i> Shortcut
+                                                </span>
+                                            {% elif activity.activity_type == 'window_blur' %}
+                                                <span class="badge bg-secondary">
+                                                    <i class="fas fa-window-minimize"></i> Blur
+                                                </span>
+                                            {% elif activity.activity_type == 'window_focus' %}
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-window-restore"></i> Focus
+                                                </span>
+                                            {% elif activity.activity_type == 'tab_focus' %}
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-eye"></i> Tab Focus
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-primary">{{ activity.activity_type|title }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span>{{ activity.description or 'No description' }}</span>
+                                            {% if activity.activity_type in ['tab_switch', 'copy_attempt', 'right_click'] %}
+                                                <i class="fas fa-exclamation-triangle text-warning ms-2" title="Suspicious activity"></i>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">{{ activity.ip_address or 'N/A' }}</small>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted" title="{{ activity.user_agent }}">
+                                                {% if activity.user_agent %}
+                                                    {% if 'Chrome' in activity.user_agent %}
+                                                        <i class="fab fa-chrome"></i> Chrome
+                                                    {% elif 'Firefox' in activity.user_agent %}
+                                                        <i class="fab fa-firefox"></i> Firefox
+                                                    {% elif 'Safari' in activity.user_agent %}
+                                                        <i class="fab fa-safari"></i> Safari
+                                                    {% elif 'Edge' in activity.user_agent %}
+                                                        <i class="fab fa-edge"></i> Edge
+                                                    {% else %}
+                                                        <i class="fas fa-globe"></i> Browser
+                                                    {% endif %}
+                                                {% else %}
+                                                    N/A
+                                                {% endif %}
+                                            </small>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Pagination for activities -->
+                        {% if activities_paginated.pages > 1 %}
+                            <div class="mt-3">
+                                {% from 'pagination.html' import render_simple_pagination %}
+                                {{ render_simple_pagination(activities_paginated, 'admin.exam_activities_by_attempt', extra_args={'attempt_id': attempt.id}) }}
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-info-circle fa-3x text-muted mb-3"></i>
+                            <h5>No Activities Recorded</h5>
+                            <p class="text-muted">This exam attempt has no recorded activities.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Activity Analysis -->
+            {% if activities %}
+            <div class="card mt-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> Behavior Analysis</h5>
+                </div>
+                <div class="card-body">
+                    {% set suspicious_count = activity_summary.get('tab_switch', [])|length + activity_summary.get('copy_attempt', [])|length + activity_summary.get('right_click', [])|length %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Risk Assessment:</h6>
+                            {% if suspicious_count >= 10 %}
+                                <div class="alert alert-danger">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <strong>High Risk:</strong> Multiple suspicious activities detected. This employee's assessment should be reviewed carefully.
+                                </div>
+                            {% elif suspicious_count >= 5 %}
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    <strong>Medium Risk:</strong> Some suspicious activities detected. Monitor this employee.
+                                </div>
+                            {% elif suspicious_count >= 1 %}
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle"></i>
+                                    <strong>Low Risk:</strong> Minor suspicious activities detected. Probably normal behavior.
+                                </div>
+                            {% else %}
+                                <div class="alert alert-success">
+                                    <i class="fas fa-check-circle"></i>
+                                    <strong>No Risk:</strong> No suspicious activities detected. Clean exam session.
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Recommendations:</h6>
+                            <ul class="mb-0">
+                                {% if suspicious_count >= 5 %}
+                                    <li>Consider flagging this exam for manual review</li>
+                                    <li>Verify the employee's identity</li>
+                                    <li>Check for external assistance indicators</li>
+                                {% elif suspicious_count >= 1 %}
+                                    <li>Review the timing of suspicious activities</li>
+                                    <li>Check if activities correlate with correct answers</li>
+                                {% else %}
+                                    <li>No special action required</li>
+                                    <li>Normal exam behavior detected</li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Login - iLink Internal Exam & Certification Assessment{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow">                <div class="card-header bg-danger text-white text-center">
+                    <h4>Sign In</h4>
+                    <p class="mb-0 small">iLink Internal Exam & Certification Assessment</p>
+                </div><div class="card-body text-center p-4">
+                    
+                    <p class="text-muted mb-4">
+                        Choose your preferred sign-in method to access the exam portal.
+                    </p>
+                      <!-- Azure AD Login (Primary for organization) -->
+                    <div class="d-grid mb-3">
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-danger btn-lg">
+                            <i class="fas fa-microsoft me-2"></i>
+                            iLink Login (Organization)
+                        </a>
+                    </div>
+                    
+                    <div class="text-center mb-3">
+                        <small class="text-muted">— OR —</small>
+                    </div>
+                    
+                    <!-- Regular Login (For external users) -->
+                    <div class="d-grid mb-4">
+                        <a href="{{ url_for('regular_auth.regular_login') }}" class="btn btn-outline-danger btn-lg">
+                            <i class="fas fa-user me-2"></i>
+                            Regular Login (Username/Password)
+                        </a>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <small class="text-muted">
+                            <strong>iLink Employees:</strong> Use Microsoft sign-in<br>
+                            <strong>External Users:</strong> Use regular login with credentials provided by admin
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    border-radius: 10px;
+}
+
+.card-header {
+    border-radius: 10px 10px 0 0 !important;
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%) !important;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-danger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(220, 53, 69, 0.3);
+}
+
+.btn-outline-danger {
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+</style>
+{% endblock %}

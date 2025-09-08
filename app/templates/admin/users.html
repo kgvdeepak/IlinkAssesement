@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Users - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-users"></i> Manage Users
+        </h1>
+        <div>
+            <a href="{{ url_for('admin.search_promote_user') }}" class="btn btn-info me-2">
+                <i class="fas fa-search"></i> Search & Promote User
+            </a>
+            <a href="{{ url_for('admin.create_user') }}" class="btn btn-primary">
+                <i class="fas fa-user-plus"></i> Create New User
+            </a>
+        </div>
+    </div>
+      <!-- Search Form -->
+    <div class="card mb-4">
+        <div class="card-body search-form">
+            <form method="GET" action="{{ url_for('admin.users') }}" class="row g-3">
+                <div class="col-md-8">
+                    <label for="search_email" class="form-label">Search by Email</label>
+                    <input type="email" 
+                           class="form-control" 
+                           id="search_email" 
+                           name="search_email" 
+                           value="{{ search_email or '' }}"
+                           placeholder="Enter email to search...">
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                    {% if search_email %}
+                    <a href="{{ url_for('admin.users') }}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Clear
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    {% if search_email %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> Showing results for: <strong>{{ search_email }}</strong>
+        {% if users.total == 0 %}
+        - No users found.
+        {% else %}
+        - Found {{ users.total }} user(s).
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    {% if users.items %}
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Joined</th>
+                                <th>Exams Taken</th>
+                                <th>Login Type</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>                        <tbody>
+                            {% for user in users.items %}
+                            <tr class="user-row">
+                                <td>
+                                    <strong>{{ user.first_name }} {{ user.last_name }}</strong>
+                                </td>
+                                <td>{{ user.email }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'primary' if user.role == 'admin' else 'secondary' }}">
+                                        {{ user.role.title() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if user.is_active else 'danger' }}">
+                                        {{ 'Active' if user.is_active else 'Inactive' }}
+                                    </span>
+                                </td>
+                                <td>{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else '-' }}</td>                                <td>
+                                    {% if user.role == 'student' %}
+                                        {{ user.exam_attempts.filter_by(is_completed=True).count() }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'info' if user.is_azure_user else 'warning' }}">
+                                        {{ 'Azure AD' if user.is_azure_user else 'Regular' }}
+                                    </span>
+                                </td>                                <td>
+                                    {% if user.id != current_user.id %}                                        {% if user.role == 'student' %}
+                                            <form method="POST" action="{{ url_for('admin.promote_user', user_id=user.id) }}" class="d-inline">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <button type="submit" class="btn btn-sm btn-success btn-promote" 
+                                                        onclick="return confirm('Are you sure you want to promote {{ user.display_name }} to admin?')">
+                                                    <i class="fas fa-arrow-up"></i> Make Admin
+                                                </button>
+                                            </form>
+                                        {% elif user.role == 'admin' %}
+                                            <form method="POST" action="{{ url_for('admin.demote_user', user_id=user.id) }}" class="d-inline">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <button type="submit" class="btn btn-sm btn-warning btn-demote"
+                                                        onclick="return confirm('Are you sure you want to demote {{ user.display_name }} to student?')">
+                                                    <i class="fas fa-arrow-down"></i> Make Student
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-muted">Current User</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}</tbody>
+                    </table>
+                </div>                  <!-- Pagination -->
+                {% if users.pages > 1 %}
+                    <div class="mt-3">
+                        {% from 'pagination.html' import render_pagination_with_per_page %}
+                        {% set extra_args = {'search_email': search_email} if search_email else {} %}
+                        {{ render_pagination_with_per_page(users, 'admin.users', extra_args=extra_args) }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% else %}
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No users found</h5>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

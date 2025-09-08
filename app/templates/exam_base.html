@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <title>{% block title %}iLink Internal Exam & Certification Assessment{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/exam.css') }}">
+    <!-- iLink Theme CSS - Must come after Bootstrap to override -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ilink-theme.css') }}">
+    
+    <style>
+        /* Additional security styles for exam mode */
+        body {
+            -webkit-user-select: none !important;
+            -moz-user-select: none !important;
+            -ms-user-select: none !important;
+            user-select: none !important;
+            -webkit-touch-callout: none !important;
+            -webkit-tap-highlight-color: transparent !important;
+        }
+        
+        /* Hide scrollbars in exam mode */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        
+        /* Prevent text highlighting */
+        *::selection {
+            background: transparent !important;
+        }
+        
+        *::-moz-selection {
+            background: transparent !important;
+        }
+        
+        /* Allow interaction only with form elements */
+        input[type="radio"], 
+        input[type="checkbox"], 
+        button, 
+        .btn {
+            -webkit-user-select: auto !important;
+            -moz-user-select: auto !important;
+            -ms-user-select: auto !important;
+            user-select: auto !important;
+        }
+    </style>
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="exam-body no-select no-context-menu">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark exam-header" style="background-color: #dd2324; background-image: linear-gradient(to right, #911a1d, #dd2324);">
+        <div class="container-fluid px-3">            <a class="navbar-brand ps-0 d-flex align-items-center" href="{{ url_for('main.index') }}">
+                <strong>iLink Internal Exam & Certification Assessment</strong>
+            </a>
+            <div class="navbar-nav ms-auto d-flex align-items-center">
+                <div class="nav-item me-3">
+                    <span class="nav-link text-white">
+                        {{ current_user.first_name }} {{ current_user.last_name }}
+                    </span>
+                </div>
+                <div class="nav-item">
+                    <a class="nav-link text-white" href="{{ url_for('auth.logout') }}">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container mt-3">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="exam-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/exam.js') }}"></script>
+    
+    <script>
+        // Additional exam security measures
+        document.addEventListener('DOMContentLoaded', function() {
+            // Allow printing only via certificate button
+            let allowPrint = false;
+            window.addEventListener('beforeprint', function(e) {
+                if (!allowPrint) {
+                    e.preventDefault();
+                    alert('Printing is not allowed during the exam.');
+                    return false;
+                }
+            });
+            window.enableCertificatePrint = function() {
+                allowPrint = true;
+                setTimeout(function() { allowPrint = false; }, 2000); // allow for 2 seconds
+                window.print();
+            };
+            
+            // Warn about tab switching
+            let hasLeftPage = false;
+            
+            document.addEventListener('visibilitychange', function() {
+                if (document.hidden && !hasLeftPage) {
+                    hasLeftPage = true;
+                    // Log this activity if needed
+                    console.log('User switched tabs/minimized window');
+                }
+            });
+            
+            window.addEventListener('blur', function() {
+                if (!hasLeftPage) {
+                    hasLeftPage = true;
+                    // Log this activity if needed
+                    console.log('Window lost focus');
+                }
+            });
+            
+            // Prevent back/forward navigation
+            history.pushState(null, document.title, location.href);
+            window.addEventListener('popstate', function(event) {
+                history.pushState(null, document.title, location.href);
+            });
+            
+            // Disable refresh
+            window.addEventListener('keydown', function(e) {
+                if (e.key === 'F5' || (e.ctrlKey && e.key === 'r')) {
+                    e.preventDefault();
+                    alert('Page refresh is not allowed during the exam.');
+                    return false;
+                }
+            });
+        });
+    </script>
+    
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Search & Promote User - Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-search"></i> Search & Promote User to Admin
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Instructions:</strong> Enter the email address of the user you want to promote to admin role.
+                        The system will search for the user and promote them if found.
+                    </div>
+                    
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.email.label(class="form-label") }}
+                            {{ form.email(class="form-control") }}
+                            {% for error in form.email.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('admin.users') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Users
+                            </a>
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                    
+                    {% if user_found %}
+                    <hr>
+                    <div class="mt-4">
+                        <h5>User Found:</h5>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <strong>Name:</strong> {{ user_found.display_name }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Email:</strong> {{ user_found.email }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Current Role:</strong> 
+                                        <span class="badge bg-{{ 'primary' if user_found.role == 'admin' else 'secondary' }}">
+                                            {{ user_found.role.title() }}
+                                        </span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Status:</strong> 
+                                        <span class="badge bg-{{ 'success' if user_found.is_active else 'danger' }}">
+                                            {{ 'Active' if user_found.is_active else 'Inactive' }}
+                                        </span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Login Type:</strong> 
+                                        <span class="badge bg-{{ 'info' if user_found.is_azure_user else 'warning' }}">
+                                            {{ 'Azure AD' if user_found.is_azure_user else 'Regular' }}
+                                        </span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Joined:</strong> {{ user_found.created_at.strftime('%Y-%m-%d') if user_found.created_at else '-' }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

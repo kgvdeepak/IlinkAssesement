@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+
+{% block title %}User Detail - {{ user.display_name }} - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Header with breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.user_activities') }}">User Activities</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ user.display_name }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-user"></i> User Details</h1>
+        <a href="{{ url_for('admin.user_activities') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to User Activities
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- User Information Card -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle"></i> User Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td class="fw-bold">Full Name:</td>
+                            <td>{{ user.display_name }}</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Username:</td>
+                            <td>{{ user.username }}</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Email:</td>
+                            <td>{{ user.email }}</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Role:</td>
+                            <td>
+                                <span class="badge bg-{{ 'primary' if user.role == 'admin' else 'secondary' }}">
+                                    {{ user.role.title() }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Status:</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if user.is_active else 'danger' }}">
+                                    {{ 'Active' if user.is_active else 'Inactive' }}
+                                </span>
+                            </td>
+                        </tr>                        <tr>
+                            <td class="fw-bold">Joined:</td>
+                            <td>{{ user.created_at | local_time_friendly if user.created_at else 'Unknown' }}</td>
+                        </tr>
+                        {% if user.azure_object_id %}
+                        <tr>
+                            <td class="fw-bold">Azure Object ID:</td>
+                            <td><code>{{ user.azure_object_id }}</code></td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats Card -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-line"></i> Quick Stats
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="text-center">
+                                <h3 class="text-primary">{{ exam_attempts|length }}</h3>
+                                <small class="text-muted">Recent Exam Attempts</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center">
+                                <h3 class="text-info">{{ user_sessions|length }}</h3>
+                                <small class="text-muted">Recent Login Sessions</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% if user.role == 'student' and exam_attempts %}
+                        <hr>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <h4 class="text-success">
+                                        {{ exam_attempts|selectattr('is_completed')|list|length }}
+                                    </h4>
+                                    <small class="text-muted">Completed Exams</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <h4 class="text-warning">
+                                        {{ exam_attempts|rejectattr('is_completed')|list|length }}
+                                    </h4>
+                                    <small class="text-muted">In Progress</small>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Exam Attempts -->
+    {% if user.role == 'student' %}
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-clipboard-list"></i> Recent Exam Attempts (Last 10)
+                    </h5>
+                    {% if exam_attempts|length >= 10 %}
+                        <a href="{{ url_for('admin.user_exam_attempts', user_id=user.id) }}" class="btn btn-sm btn-outline-primary">
+                            View All Attempts
+                        </a>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if exam_attempts %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Exam</th>
+                                        <th>Start Time</th>
+                                        <th>Duration</th>
+                                        <th>Score</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for attempt in exam_attempts %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ attempt.exam.title }}</strong>
+                                        </td>
+                                        <td>{{ attempt.start_time | local_time_friendly }}</td>
+                                        <td>
+                                            {% if attempt.end_time %}
+                                                {% set duration = (attempt.end_time - attempt.start_time) %}
+                                                {{ duration.total_seconds() // 60 | int }} min
+                                            {% elif attempt.is_completed %}
+                                                N/A
+                                            {% else %}
+                                                <span class="text-warning">In Progress</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if attempt.is_completed %}
+                                                <strong>{{ attempt.score }}/{{ attempt.total_marks }}</strong>
+                                                <small class="text-muted">
+                                                    ({{ "%.1f"|format((attempt.score / attempt.total_marks * 100) if attempt.total_marks > 0 else 0) }}%)
+                                                </small>
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if attempt.is_completed %}
+                                                <span class="badge bg-{{ 'success' if attempt.is_passed else 'danger' }}">
+                                                    {{ 'Passed' if attempt.is_passed else 'Failed' }}
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-warning">In Progress</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if attempt.is_completed %}
+                                                <a href="{{ url_for('admin.view_result', attempt_id=attempt.id) }}" 
+                                                   class="btn btn-sm btn-outline-primary" title="View Result">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No exam attempts found</h5>
+                            <p class="text-muted">This user has not taken any exams yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Login Sessions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-sign-in-alt"></i> Recent Login Sessions (Last 10)
+                    </h5>
+                    {% if user_sessions|length >= 10 %}
+                        <a href="{{ url_for('admin.user_activities') }}?email={{ user.email }}" class="btn btn-sm btn-outline-primary">
+                            View All Sessions
+                        </a>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if user_sessions %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Login Time</th>
+                                        <th>Logout Time</th>
+                                        <th>Duration</th>
+                                        <th>IP Address</th>
+                                        <th>Status</th>
+                                        <th>User Agent</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for session in user_sessions %}
+                                    <tr>                                        <td>{{ session.login_time | local_time_friendly }}</td>
+                                        <td>
+                                            {% if session.logout_time %}
+                                                {{ session.logout_time | local_time_friendly }}
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if session.logout_time %}
+                                                {% set duration = (session.logout_time - session.login_time) %}
+                                                {{ duration.total_seconds() // 60 | int }} min
+                                            {% elif session.is_active %}
+                                                <span class="text-success">Active</span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <code>{{ session.ip_address or 'Unknown' }}</code>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if session.is_active else 'secondary' }}">
+                                                {{ 'Active' if session.is_active else 'Ended' }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted" title="{{ session.user_agent or 'Unknown' }}">
+                                                {% if session.user_agent %}
+                                                    {% if 'Chrome' in session.user_agent %}
+                                                        <i class="fab fa-chrome"></i> Chrome
+                                                    {% elif 'Firefox' in session.user_agent %}
+                                                        <i class="fab fa-firefox"></i> Firefox
+                                                    {% elif 'Safari' in session.user_agent %}
+                                                        <i class="fab fa-safari"></i> Safari
+                                                    {% elif 'Edge' in session.user_agent %}
+                                                        <i class="fab fa-edge"></i> Edge
+                                                    {% else %}
+                                                        <i class="fas fa-globe"></i> Browser
+                                                    {% endif %}
+                                                {% else %}
+                                                    Unknown
+                                                {% endif %}
+                                            </small>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-sign-in-alt fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No login sessions found</h5>
+                            <p class="text-muted">This user has not logged in recently.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

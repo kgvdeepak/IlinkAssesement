@@ -1,0 +1,50 @@
+# Flask and web framework dependencies
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.0.7
+Flask-Login==0.6.3
+Flask-WTF==1.2.1
+WTForms==3.1.1
+email-validator==2.1.0
+Flask-Session==0.5.0
+Werkzeug==3.0.1
+
+# Data processing
+pandas==2.1.4
+openpyxl==3.1.2
+
+# Environment and configuration
+python-dotenv==1.0.0
+pytz==2023.3
+
+# Email functionality (optional - for notifications)
+Flask-Mail==0.9.1
+
+# Azure storage and authentication
+azure-storage-blob==12.19.0
+azure-identity==1.15.0
+msal==1.26.0
+requests==2.31.0
+
+# Image processing
+Pillow==10.2.0
+
+# Testing
+pytest==7.4.4
+pytest-flask==1.3.0
+
+# Production server
+gunicorn==21.2.0
+
+# Security and utilities
+MarkupSafe==2.1.3
+itsdangerous==2.1.2
+Jinja2==3.1.2
+click==8.1.7
+
+# Data dependencies
+numpy==1.26.3
+six==1.16.0
+
+# Excel file processing
+et-xmlfile==1.1.0

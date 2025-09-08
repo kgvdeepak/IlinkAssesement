@@ -1,0 +1,7 @@
+# This directory is used for data files including:
+# - Database files (exam_results.db)
+# - Excel configuration files (Ilink-Copilot.xlsx, Exam-Config.xlsx)
+# - Other data storage as needed by the Azure storage service
+#
+# Note: Database files should not be committed to version control
+# Use this directory for local data storage and Azure sync operations

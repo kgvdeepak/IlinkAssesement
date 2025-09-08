@@ -1,0 +1,381 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Assessment Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">
+                <i class="fas fa-user-tie"></i> Dashboard
+            </h1>
+            <p class="lead">Welcome, {{ current_user.first_name }}! Here are your available assessments.</p>
+        </div>
+    </div>
+    
+    <!-- Performance Statistics Cards -->
+    {% if stats.total_attempts > 0 %}
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="card-title">Total Attempts</h5>
+                            <h2 class="mb-0">{{ stats.total_attempts }}</h2>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-clipboard-list fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="card-title">Passed Exams</h5>
+                            <h2 class="mb-0">{{ stats.passed }}</h2>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-check-circle fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="card-title">Avg Score</h5>
+                            <h2 class="mb-0">{{ stats.avg_score }}%</h2>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-chart-line fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+          <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="card-title">Best Performance</h5>
+                            {% if stats.best_exam %}
+                                <h2 class="mb-0">{{ stats.best_score }}%</h2>
+                                <small>{{ stats.best_exam }}</small>
+                            {% else %}
+                                <h2 class="mb-0">-</h2>
+                                <small>No passed exams yet</small>
+                            {% endif %}
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-trophy fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Available Exams -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-alt"></i> Available Exams
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if available_exams %}
+                        <div class="row">
+                            {% for exam in available_exams %}
+                            <div class="col-md-6 col-lg-4 mb-4">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">{{ exam.title }}</h5>
+                                        <p class="card-text">{{ exam.description or "No description available" }}</p>
+                                        
+                                        <div class="exam-details mb-3">
+                                            <small class="text-muted">
+                                                <i class="fas fa-clock"></i> Duration: {{ exam.duration_minutes }} minutes<br>
+                                                <i class="fas fa-list-ol"></i> Total Questions: {{ exam.questions_to_show }}<br>
+                                                <i class="fas fa-percent"></i> Pass Percentage: {{ exam.passing_marks }}% and above<br>
+                                            </small>
+                                        </div>                                        {% set status = exam_status.get(exam.id, {}).get('status', 'not_attempted') %}
+                                        {% if status == 'in_progress' %}
+                                            <div class="alert alert-warning">
+                                                <i class="fas fa-clock"></i> In Progress
+                                            </div>
+                                            {% set in_progress_attempt = exam_status.get(exam.id, {}).get('attempt') %}
+                                            {% if in_progress_attempt %}
+                                                <div class="d-grid gap-2">
+                                                    <a href="{{ url_for('exam.take_exam', attempt_id=in_progress_attempt.id) }}" 
+                                                       class="btn btn-warning w-100">
+                                                        <i class="fas fa-play"></i> Continue Exam
+                                                    </a>
+                                                    <small class="text-muted text-center">
+                                                        <i class="fas fa-info-circle"></i> Complete current attempt to retake
+                                                    </small>
+                                                </div>
+                                            {% endif %}
+                                        {% elif status == 'completed' %}
+                                            <div class="alert alert-success">
+                                                <i class="fas fa-check"></i> Completed
+                                            </div>
+                                            {% set completed_attempt = exam_status.get(exam.id, {}).get('attempt') %}
+                                            {% if completed_attempt %}
+                                                <div class="d-grid gap-2">
+                                                    <a href="{{ url_for('exam.result', attempt_id=completed_attempt.id) }}" 
+                                                       class="btn btn-outline-primary">
+                                                        <i class="fas fa-eye"></i> View Last Result
+                                                    </a>
+                                                    <a href="{{ url_for('exam.start_exam', exam_id=exam.id) }}" 
+                                                       class="btn btn-success">
+                                                        <i class="fas fa-redo"></i> Retake Exam
+                                                    </a>
+                                                </div>
+                                            {% endif %}
+                                        {% else %}
+                                            <a href="{{ url_for('exam.start_exam', exam_id=exam.id) }}" 
+                                               class="btn btn-primary w-100">
+                                                <i class="fas fa-play"></i> Start Exam
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No exams available</h5>
+                            <p class="text-muted">Check back later for new exams.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+      <!-- Your Recent Attempts -->
+    {% if user_attempts %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history"></i> Your Recent Attempts
+                    </h5>
+                    <div>
+                        <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#filterOptions" aria-expanded="false" aria-controls="filterOptions">
+                            <i class="fas fa-filter"></i> Filters
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Filter Options -->
+                <div class="collapse" id="filterOptions">
+                    <div class="card-body border-bottom bg-light">
+                        <form method="GET" action="{{ url_for('exam.dashboard') }}" class="row g-3">
+                            <div class="col-md-5">
+                                <label for="exam_filter" class="form-label">Exam:</label>
+                                <select class="form-select form-select-sm" id="exam_filter" name="exam_filter">
+                                    <option value="all" {% if exam_filter == 'all' %}selected{% endif %}>All Exams</option>
+                                    {% for exam in all_exams %}
+                                    <option value="{{ exam.id }}" {% if exam_filter|int == exam.id %}selected{% endif %}>
+                                        {{ exam.title }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-5">
+                                <label for="status_filter" class="form-label">Status:</label>
+                                <select class="form-select form-select-sm" id="status_filter" name="status_filter">
+                                    <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Status</option>
+                                    <option value="passed" {% if status_filter == 'passed' %}selected{% endif %}>Passed</option>
+                                    <option value="failed" {% if status_filter == 'failed' %}selected{% endif %}>Failed</option>
+                                    <option value="incomplete" {% if status_filter == 'incomplete' %}selected{% endif %}>In Progress</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    {% if attempts_by_exam %}
+                        <ul class="nav nav-tabs" id="attemptsTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="all-attempts-tab" data-bs-toggle="tab" 
+                                        data-bs-target="#all-attempts" type="button" role="tab" 
+                                        aria-controls="all-attempts" aria-selected="true">
+                                    All Attempts
+                                </button>
+                            </li>
+                            {% for exam_title in attempts_by_exam %}
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="tab-{{ loop.index }}" data-bs-toggle="tab" 
+                                        data-bs-target="#exam-{{ loop.index }}" type="button" role="tab" 
+                                        aria-controls="exam-{{ loop.index }}" aria-selected="false">
+                                    {{ exam_title }}
+                                </button>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        
+                        <div class="tab-content mt-3" id="attemptsTabContent">
+                            <!-- All Attempts Tab -->
+                            <div class="tab-pane fade show active" id="all-attempts" role="tabpanel" aria-labelledby="all-attempts-tab">
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Exam</th>
+                                                <th>Score</th>
+                                                <th>Status</th>
+                                                <th>Date</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for attempt in user_attempts %}
+                                            <tr>
+                                                <td>{{ attempt.exam.title }}</td>
+                                                <td>
+                                                    {% if attempt.is_completed %}
+                                                        <span class="badge bg-{{ 'success' if attempt.is_passed else 'danger' }}">
+                                                            {{ attempt.score|round|int }}/{{ attempt.total_marks|round|int }}
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="text-muted">-</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if attempt.is_completed %}
+                                                        <span class="badge bg-{{ 'success' if attempt.is_passed else 'danger' }}">
+                                                            {{ 'Passed' if attempt.is_passed else 'Failed' }}
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="badge bg-warning">In Progress</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>{{ attempt.start_time|local_time }}</td>
+                                                <td>
+                                                    {% if attempt.is_completed %}
+                                                        <a href="{{ url_for('exam.result', attempt_id=attempt.id) }}" 
+                                                        class="btn btn-sm btn-outline-primary me-1">
+                                                            <i class="fas fa-eye"></i> Result
+                                                        </a>
+                                                        <a href="{{ url_for('exam.review', attempt_id=attempt.id) }}" 
+                                                        class="btn btn-sm btn-outline-secondary">
+                                                            <i class="fas fa-search"></i> Review
+                                                        </a>
+                                                    {% else %}
+                                                        <a href="{{ url_for('exam.take_exam', attempt_id=attempt.id) }}" 
+                                                        class="btn btn-sm btn-warning">
+                                                            <i class="fas fa-play"></i> Continue
+                                                        </a>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <!-- Individual Exam Tabs -->
+                            {% for exam_title, attempts in attempts_by_exam.items() %}
+                            <div class="tab-pane fade" id="exam-{{ loop.index }}" role="tabpanel" aria-labelledby="tab-{{ loop.index }}">
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Attempt #</th>
+                                                <th>Score</th>
+                                                <th>Status</th>
+                                                <th>Date</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for attempt in attempts %}
+                                            <tr>
+                                                <td>{{ loop.index }}</td>
+                                                <td>
+                                                    {% if attempt.is_completed %}
+                                                        <span class="badge bg-{{ 'success' if attempt.is_passed else 'danger' }}">
+                                                            {{ attempt.score|round|int }}/{{ attempt.total_marks|round|int }}
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="text-muted">-</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if attempt.is_completed %}
+                                                        <span class="badge bg-{{ 'success' if attempt.is_passed else 'danger' }}">
+                                                            {{ 'Passed' if attempt.is_passed else 'Failed' }}
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="badge bg-warning">In Progress</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>{{ attempt.start_time|local_time }}</td>
+                                                <td>
+                                                    {% if attempt.is_completed %}
+                                                        <a href="{{ url_for('exam.result', attempt_id=attempt.id) }}" 
+                                                        class="btn btn-sm btn-outline-primary me-1">
+                                                            <i class="fas fa-eye"></i> Result
+                                                        </a>
+                                                        <a href="{{ url_for('exam.review', attempt_id=attempt.id) }}" 
+                                                        class="btn btn-sm btn-outline-secondary">
+                                                            <i class="fas fa-search"></i> Review
+                                                        </a>
+                                                    {% else %}
+                                                        <a href="{{ url_for('exam.take_exam', attempt_id=attempt.id) }}" 
+                                                        class="btn btn-sm btn-warning">
+                                                            <i class="fas fa-play"></i> Continue
+                                                        </a>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            {% endfor %}                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Pagination for exam attempts -->
+                        {% if user_attempts_paginated.pages > 1 %}
+                            <div class="mt-4">
+                                {% from 'pagination.html' import render_pagination %}
+                                {{ render_pagination(user_attempts_paginated, 'exam.dashboard', extra_args={'exam_filter': exam_filter, 'status_filter': status_filter}) }}
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-center py-3 text-muted">No exam attempts match your filter criteria.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

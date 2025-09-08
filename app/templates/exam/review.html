@@ -1,0 +1,380 @@
+{% extends "exam_base.html" %}
+
+{% block title %}Review Answers - {{ attempt.exam.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4 exam-content no-select no-context-menu">
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Review Header -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-eye"></i> Review: {{ attempt.exam.title }}
+                        </h5>
+                        <div class="text-end">
+                            <small>Score: {{ attempt.score|round|int }}/{{ attempt.total_marks|round|int }}</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <p class="mb-1"><strong>Total Questions:</strong> {{ questions|length }}</p>
+                            <p class="mb-1"><strong>Correct Answers:</strong> {{ correct_count }}</p>
+                            <p class="mb-0"><strong>Submitted:</strong> {{ attempt.end_time|local_time if attempt.end_time else 'Not submitted' }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p class="mb-1"><strong>Passing Marks:</strong> {{ attempt.exam.passing_marks }}% and above</p>
+                            <p class="mb-1"><strong>Incorrect Answers:</strong> {{ incorrect_count }}</p>
+                            <p class="mb-0"><strong>Result:</strong> 
+                                <span class="badge bg-{% if attempt.score >= attempt.exam.passing_marks %}success{% else %}danger{% endif %}">
+                                    {% if attempt.score >= attempt.exam.passing_marks %}PASSED{% else %}FAILED{% endif %}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-4">
+                            <p class="mb-1"><strong>Total Marks:</strong> {{ attempt.exam.total_marks|round|int }}</p>
+                            <p class="mb-1"><strong>Unanswered:</strong> {{ unanswered_count }}</p>
+                            <p class="mb-0"><strong>Percentage:</strong> {{ ((attempt.score / attempt.exam.total_marks) * 100) | round(1) }}%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Questions Review -->
+            {% for question in questions %}
+            <div class="card mb-4 question-review-card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h6 class="mb-0">
+                            <span class="badge bg-secondary me-2">{{ loop.index }}</span>
+                            Question {{ loop.index }} of {{ questions|length }}
+                            <span class="badge bg-primary ms-2">{{ question.marks }} marks</span>
+                        </h6>                        <div class="text-end">
+                            {% set user_answer = user_answers.get(question.id) %}
+                            {% if question.question_type == 'multiple_choice' %}
+                                <!-- Multiple choice scoring -->
+                                {% set correct_options = question.correct_option %}
+                                {% set user_options = user_answer or '' %}
+                                {% if user_options == correct_options %}
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check"></i> Correct (Full Credit)
+                                    </span>
+                                {% elif user_options and set(user_options).issubset(set(correct_options)) and user_options %}
+                                    <span class="badge bg-warning">
+                                        <i class="fas fa-check-circle"></i> Partial Credit
+                                    </span>
+                                {% elif user_answer %}
+                                    <span class="badge bg-danger">
+                                        <i class="fas fa-times"></i> Incorrect
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        <i class="fas fa-question"></i> Not Answered
+                                    </span>
+                                {% endif %}
+                            {% else %}
+                                <!-- Single choice scoring -->
+                                {% if user_answer == question.correct_option %}
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check"></i> Correct
+                                    </span>
+                                {% elif user_answer %}
+                                    <span class="badge bg-danger">
+                                        <i class="fas fa-times"></i> Incorrect
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        <i class="fas fa-question"></i> Not Answered
+                                    </span>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h6 class="question-text mb-4">{{ question.question_text }}</h6>
+                      <div class="options">
+                        {% set user_answer = user_answers.get(question.id) %}
+                        {% set correct_options = question.correct_option %}
+                        
+                        {% if question.question_type == 'multiple_choice' %}
+                            <p class="text-muted mb-3"><em>Multiple choice question - Select all correct answers</em></p>
+                        {% endif %}
+                        
+                        <!-- Option A -->
+                        <div class="form-check mb-2 option-review 
+                                    {% if user_answer and 'A' in user_answer %}user-selected{% endif %}
+                                    {% if 'A' in correct_options %}correct-answer{% endif %}">
+                            {% if question.question_type == 'multiple_choice' %}
+                                <input class="form-check-input" type="checkbox" disabled
+                                       {% if user_answer and 'A' in user_answer %}checked{% endif %}>
+                            {% else %}
+                                <input class="form-check-input" type="radio" disabled
+                                       {% if user_answer == 'A' %}checked{% endif %}>
+                            {% endif %}
+                            <label class="form-check-label">
+                                <strong>A.</strong> {{ question.option_a }}
+                                {% if 'A' in correct_options %}
+                                    <i class="fas fa-check text-success ms-2"></i>
+                                {% elif user_answer and 'A' in user_answer and 'A' not in correct_options %}
+                                    <i class="fas fa-times text-danger ms-2"></i>
+                                {% endif %}
+                            </label>
+                        </div>
+                        
+                        <!-- Option B -->
+                        <div class="form-check mb-2 option-review 
+                                    {% if user_answer and 'B' in user_answer %}user-selected{% endif %}
+                                    {% if 'B' in correct_options %}correct-answer{% endif %}">
+                            {% if question.question_type == 'multiple_choice' %}
+                                <input class="form-check-input" type="checkbox" disabled
+                                       {% if user_answer and 'B' in user_answer %}checked{% endif %}>
+                            {% else %}
+                                <input class="form-check-input" type="radio" disabled
+                                       {% if user_answer == 'B' %}checked{% endif %}>
+                            {% endif %}
+                            <label class="form-check-label">
+                                <strong>B.</strong> {{ question.option_b }}
+                                {% if 'B' in correct_options %}
+                                    <i class="fas fa-check text-success ms-2"></i>
+                                {% elif user_answer and 'B' in user_answer and 'B' not in correct_options %}
+                                    <i class="fas fa-times text-danger ms-2"></i>
+                                {% endif %}
+                            </label>
+                        </div>
+                        
+                        <!-- Option C -->
+                        <div class="form-check mb-2 option-review 
+                                    {% if user_answer and 'C' in user_answer %}user-selected{% endif %}
+                                    {% if 'C' in correct_options %}correct-answer{% endif %}">
+                            {% if question.question_type == 'multiple_choice' %}
+                                <input class="form-check-input" type="checkbox" disabled
+                                       {% if user_answer and 'C' in user_answer %}checked{% endif %}>
+                            {% else %}
+                                <input class="form-check-input" type="radio" disabled
+                                       {% if user_answer == 'C' %}checked{% endif %}>
+                            {% endif %}
+                            <label class="form-check-label">
+                                <strong>C.</strong> {{ question.option_c }}
+                                {% if 'C' in correct_options %}
+                                    <i class="fas fa-check text-success ms-2"></i>
+                                {% elif user_answer and 'C' in user_answer and 'C' not in correct_options %}
+                                    <i class="fas fa-times text-danger ms-2"></i>
+                                {% endif %}
+                            </label>
+                        </div>
+                        
+                        <!-- Option D -->
+                        <div class="form-check mb-2 option-review 
+                                    {% if user_answer and 'D' in user_answer %}user-selected{% endif %}
+                                    {% if 'D' in correct_options %}correct-answer{% endif %}">
+                            {% if question.question_type == 'multiple_choice' %}
+                                <input class="form-check-input" type="checkbox" disabled
+                                       {% if user_answer and 'D' in user_answer %}checked{% endif %}>
+                            {% else %}
+                                <input class="form-check-input" type="radio" disabled
+                                       {% if user_answer == 'D' %}checked{% endif %}>
+                            {% endif %}                            <label class="form-check-label">
+                                <strong>D.</strong> {{ question.option_d }}
+                                {% if 'D' in correct_options %}
+                                    <i class="fas fa-check text-success ms-2"></i>
+                                {% elif user_answer and 'D' in user_answer and 'D' not in correct_options %}
+                                    <i class="fas fa-times text-danger ms-2"></i>
+                                {% endif %}
+                            </label>
+                        </div>
+                        
+                        <!-- Option E (if available) -->
+                        {% if question.option_e %}
+                        <div class="form-check mb-2 option-review 
+                                    {% if user_answer and 'E' in user_answer %}user-selected{% endif %}
+                                    {% if 'E' in correct_options %}correct-answer{% endif %}">
+                            {% if question.question_type == 'multiple_choice' %}
+                                <input class="form-check-input" type="checkbox" disabled
+                                       {% if user_answer and 'E' in user_answer %}checked{% endif %}>
+                            {% else %}
+                                <input class="form-check-input" type="radio" disabled
+                                       {% if user_answer == 'E' %}checked{% endif %}>
+                            {% endif %}
+                            <label class="form-check-label">
+                                <strong>E.</strong> {{ question.option_e }}
+                                {% if 'E' in correct_options %}
+                                    <i class="fas fa-check text-success ms-2"></i>
+                                {% elif user_answer and 'E' in user_answer and 'E' not in correct_options %}
+                                    <i class="fas fa-times text-danger ms-2"></i>
+                                {% endif %}
+                            </label>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Explanation if available -->
+                    {% if question.explanation %}
+                    <div class="mt-3 p-3 bg-light rounded">
+                        <h6 class="text-primary">
+                            <i class="fas fa-lightbulb"></i> Explanation:
+                        </h6>
+                        <p class="mb-0">{{ question.explanation }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+
+            <!-- Action Buttons -->
+            <div class="card">
+                <div class="card-body text-center">                    <a href="{{ url_for('exam.result', attempt_id=attempt.id) }}" class="btn btn-lg me-3" style="background-color:#dd2324; border-color:#dd2324; color:white;">
+                        <i class="fas fa-chart-bar"></i> View Results
+                    </a>
+                    <a href="{{ url_for('exam.dashboard') }}" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-list"></i> Question Navigator
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="question-navigator">
+                        {% for question in questions %}
+                        {% set user_answer = user_answers.get(question.id) %}
+                        <button type="button" 
+                                class="btn btn-sm me-1 mb-1 question-nav-btn
+                                       {% if user_answer == question.correct_option %}btn-success
+                                       {% elif user_answer %}btn-danger
+                                       {% else %}btn-warning{% endif %}" 
+                                data-question="{{ loop.index }}">
+                            {{ loop.index }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="legend">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="btn btn-success btn-sm me-2" style="pointer-events: none;">1</div>
+                            <small>Correct Answer</small>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="btn btn-danger btn-sm me-2" style="pointer-events: none;">1</div>
+                            <small>Incorrect Answer</small>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div class="btn btn-warning btn-sm me-2" style="pointer-events: none;">1</div>
+                            <small>Not Answered</small>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Summary -->
+                    <div class="summary">
+                        <h6>Summary</h6>
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <div class="text-success">
+                                    <strong>{{ correct_count }}</strong>
+                                    <br><small>Correct</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-danger">
+                                    <strong>{{ incorrect_count }}</strong>
+                                    <br><small>Wrong</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-warning">
+                                    <strong>{{ unanswered_count }}</strong>
+                                    <br><small>Skipped</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_styles %}
+<style>
+.option-review.correct-answer {
+    background-color: #d4edda;
+    border-left: 4px solid #28a745;
+    padding-left: 10px;
+}
+
+.option-review.user-selected:not(.correct-answer) {
+    background-color: #f8d7da;
+    border-left: 4px solid #dc3545;
+    padding-left: 10px;
+}
+
+.question-review-card {
+    transition: all 0.3s ease;
+}
+
+.question-review-card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.question-nav-btn {
+    min-width: 40px;
+    cursor: pointer;
+}
+
+.summary {
+    font-size: 0.9em;
+}
+
+@media (max-width: 992px) {
+    .sticky-top {
+        position: relative !important;
+        top: auto !important;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+$(document).ready(function() {
+    // Question navigator
+    $('.question-nav-btn').click(function() {
+        const questionNum = $(this).data('question');
+        $('html, body').animate({
+            scrollTop: $('.question-review-card').eq(questionNum - 1).offset().top - 20
+        }, 500);
+    });
+    
+    // Highlight current question in navigator on scroll
+    $(window).scroll(function() {
+        let current = '';
+        $('.question-review-card').each(function() {
+            const top = $(this).offset().top;
+            if (top < $(window).scrollTop() + 100) {
+                current = $(this).index('.question-review-card') + 1;
+            }
+        });
+        
+        $('.question-nav-btn').removeClass('active');
+        if (current) {
+            $('.question-nav-btn[data-question="' + current + '"]').addClass('active');
+        }
+    });
+});
+</script>
+{% endblock %}

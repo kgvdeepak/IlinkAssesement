@@ -1,0 +1,567 @@
+/* Exam Portal CSS - Pearson VUE/PSI Style */
+
+/* Base Styles */
+* {
+    box-sizing: border-box;
+}
+
+body.exam-body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+    line-height: 1.6;
+}
+
+body.exam-fullscreen {
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
+
+/* Disable text selection during exam */
+.exam-content * {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+/* Allow text selection for form inputs */
+.exam-content input,
+.exam-content textarea {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+}
+
+/* Login Page */
+.exam-card {
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border: none;
+    border-radius: 10px;
+}
+
+.exam-instructions {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    border-left: 4px solid #dd2324;
+}
+
+.exam-instructions ul {
+    margin-bottom: 0;
+    padding-left: 20px;
+}
+
+.exam-instructions li {
+    margin-bottom: 5px;
+}
+
+/* Exam Header */
+.exam-header {
+    background-color: #ffffff;
+    padding: 15px 0;
+    border-bottom: 2px solid #e9ecef;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Progress Bar */
+.progress {
+    height: 8px;
+    background-color: #e9ecef;
+    border-radius: 4px;
+    margin-bottom: 5px;
+}
+
+.progress-bar {
+    background-color: #dd2324;
+    transition: width 0.3s ease;
+}
+
+/* Timer */
+.exam-timer {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #495057;
+    background-color: #f8f9fa;
+    padding: 8px 15px;
+    border-radius: 20px;
+    border: 1px solid #dee2e6;
+}
+
+/* Main Content */
+.exam-content {
+    margin-top: 100px;
+    margin-bottom: 80px;
+    padding: 20px 0;
+    min-height: calc(100vh - 180px);
+}
+
+/* Question Card */
+.question-card {
+    border: none;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.question-card .card-header {
+    background-color: #dd2324;
+    background-image: linear-gradient(to right, #911a1d, #dd2324);
+    color: white;
+    border-radius: 10px 10px 0 0 !important;
+    font-weight: 600;
+}
+
+.question-text {
+    color: #212529;
+    font-weight: 500;
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+/* Choices */
+.choices-container {
+    max-width: 100%;
+}
+
+.choice-option {
+    background-color: #f8f9fa;
+    margin-bottom: 10px;
+    padding: 15px;
+    border-radius: 8px;
+    border: 2px solid #e9ecef;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+}
+
+.choice-option:hover {
+    background-color: #fdf1f1;
+    border-color: #dd2324;
+}
+
+.choice-option:has(input:checked) {
+    background-color: #fdf1f1;
+    border-color: #dd2324;
+    box-shadow: 0 2px 4px rgba(221, 35, 36, 0.2);
+}
+
+.choice-option .form-check-input {
+    margin-top: 0.2rem;
+    margin-right: 10px;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.choice-option .form-check-label {
+    font-size: 1rem;
+    color: #495057;
+    cursor: pointer;
+    line-height: 1.5;
+    margin: 0;
+    flex: 1;
+}
+
+/* Footer Navigation */
+.exam-footer {
+    background-color: #ffffff;
+    padding: 15px 0;
+    border-top: 2px solid #e9ecef;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    box-shadow: 0 -2px 4px rgba(0,0,0,0.1);
+}
+
+/* Review Page */
+.review-summary {
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.stat-card {
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.stat-card h3 {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.review-questions .card {
+    border-radius: 8px;
+    transition: transform 0.2s ease;
+}
+
+.review-questions .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.answer-display {
+    background-color: #f8f9fa;
+    padding: 10px;
+    border-radius: 5px;
+    border-left: 4px solid #28a745;
+}
+
+/* Results Page */
+.results-card {
+    border: none;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    border-radius: 15px;
+}
+
+.overall-score {
+    margin: 30px 0;
+}
+
+.score-circle {
+    display: inline-block;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background-color: #f8f9fa;
+    border: 5px solid currentColor;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+.score-number {
+    font-size: 2.5rem;
+    font-weight: bold;
+}
+
+.module-score-item {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.progress {
+    height: 10px;
+}
+
+.report-text {
+    background-color: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+    padding: 15px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    white-space: pre-wrap;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* Office Theme Enhancements */
+.navbar-brand img {
+    max-height: 40px;
+    width: auto;
+    transition: transform 0.2s ease;
+}
+
+.navbar-brand:hover img {
+    transform: scale(1.05);
+}
+
+/* iLink Digital color scheme */
+:root {
+    --office-primary: #dd2324;
+    --office-secondary: #911a1d;
+    --office-accent: #444444;
+    --office-warning: #ff8c00;
+    --office-light: #f3f2f1;
+    --office-dark: #323130;
+}
+
+.bg-primary {
+    background-color: var(--office-primary) !important;
+}
+
+.btn-primary {
+    background-color: var(--office-primary);
+    border-color: var(--office-primary);
+}
+
+.btn-primary:hover {
+    background-color: #911a1d;
+    border-color: #911a1d;
+}
+
+.btn-success {
+    background-color: var(--office-secondary);
+    border-color: var(--office-secondary);
+}
+
+.text-primary {
+    color: var(--office-primary) !important;
+}
+
+/* Excel upload specific styles */
+.excel-upload-area {
+    border: 2px dashed #dee2e6;
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.excel-upload-area:hover {
+    border-color: var(--office-secondary);
+    background-color: #f8f9fa;
+}
+
+.excel-upload-area.dragover {
+    border-color: var(--office-primary);
+    background-color: #e3f2fd;
+}
+
+/* Feature boxes for home page */
+.feature-box {
+    padding: 2rem 1rem;
+    text-align: center;
+    border-radius: 8px;
+    transition: transform 0.2s ease;
+}
+
+.feature-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Dashboard cards */
+.dashboard-card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+/* Dashboard stats cards */
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* Dashboard tabs */
+.nav-tabs .nav-link {
+    color: #666;
+    border-radius: 5px 5px 0 0;
+    padding: 8px 16px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.nav-tabs .nav-link:hover:not(.active) {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.nav-tabs .nav-link.active {
+    color: #0d6efd;
+    font-weight: 600;
+    border-bottom-color: transparent;
+}
+
+/* Badge styling */
+.badge {
+    padding: 0.5em 0.75em;
+    font-weight: 500;
+}
+
+/* Opacity utility */
+.opacity-75 {
+    opacity: 0.75;
+}
+
+/* Table styling */
+.table-responsive {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.table th {
+    font-weight: 600;
+    background-color: #f8f9fa;
+}
+
+/* Filter panel */
+#filterOptions {
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Exam attempts tabs grouping */
+#attemptsTab {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding-bottom: 5px;
+}
+
+#attemptsTab::-webkit-scrollbar {
+    height: 5px;
+}
+
+#attemptsTab::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+#attemptsTab::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 5px;
+}
+
+/* Admin Results Page Styling */
+.nav-tabs .nav-link {
+    color: #666;
+    border-radius: 5px 5px 0 0;
+    padding: 8px 16px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.nav-tabs .nav-link:hover:not(.active) {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.nav-tabs .nav-link.active {
+    color: #0d6efd;
+    font-weight: 600;
+    border-bottom-color: transparent;
+}
+
+/* Admin Filtering Section */
+.filter-section {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+/* Date Range Picker Style */
+.daterange-picker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* User Stats Cards */
+.user-stat-card {
+    padding: 15px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.user-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Results table vertical scrolling */
+.table-scrollable {
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+/* Enhanced badges for better visibility */
+.badge {
+    font-weight: 500;
+    padding: 0.5em 0.75em;
+}
+
+/* Improved table styling for admin views */
+.admin-table th {
+    background-color: #f0f0f0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+/* Exam tabs scrollable container */
+.exam-tabs-container {
+    overflow-x: auto;
+    padding-bottom: 5px;
+}
+
+.exam-tabs-container .nav-tabs {
+    flex-wrap: nowrap;
+    min-width: 100%;
+}
+
+.exam-tabs-container::-webkit-scrollbar {
+    height: 5px;
+}
+
+.exam-tabs-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.exam-tabs-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 5px;
+}
+
+/* Security enhancement for exam mode */
+.exam-body.no-select,
+.exam-body.no-select * {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+/* Allow interaction with form elements */
+.exam-body.no-select input[type="radio"],
+.exam-body.no-select input[type="checkbox"],
+.exam-body.no-select button,
+.exam-body.no-select .btn {
+    -webkit-user-select: auto !important;
+    -moz-user-select: auto !important;
+    -ms-user-select: auto !important;
+    user-select: auto !important;
+    cursor: pointer !important;
+}
+
+/* Ensure navbar alignment is consistent */
+.navbar .container-fluid.px-3 {
+    padding-left: 10px !important;
+}
